@@ -17,8 +17,8 @@ A 3D-printed body, a Waveshare ESP32-S3 board with a screen, five small off-the-
 > **not run on a real board yet**. Expect to tune the screen offset, microphone gain and volume on the hardware.
 > See [Known issues](#known-issues--not-yet-verified).
 
-> **Language:** out of the box DeskBot speaks **Turkish**: speech recognition, Claude's instructions, the voice, the
-> setup page and on-screen texts are Turkish. See [Other languages](#other-languages) for what to change.
+> **Language:** DeskBot speaks **Turkish** or **English**: pick it on the robot's settings page
+> (http://deskbot.local). See [Languages](#languages).
 
 ```
  DeskBot (ESP32-S3)                         Server (any Linux box or a Mac)
@@ -177,7 +177,15 @@ answers with the IP inside the name; no traffic goes through it. With your own d
 the name in `/etc/caddy/Caddyfile` (`sudo systemctl reload caddy`), or set `DESKBOT_HOST` before running the script.
 
 ### Add your Claude API key
-Never commit or share the key. On the server:
+There are two ways, and they can be mixed:
+
+- **On the robot (recommended when others use your server):** each owner types their own key on the robot's settings
+  page (see [Settings page](#settings-page-on-the-robot)). The key stays on the robot and is sent to the server in the
+  connection's hello, only over `wss://` (port 443) or inside the home network. The server uses it for that robot alone
+  and never logs it. Set `DESKBOT_REQUIRE_ROBOT_KEY=1` so robots without a key can't spend yours.
+- **On the server:** one key for every robot.
+
+Either way, never commit or share the key. For the server key:
 ```sh
 sudo nano /etc/deskbot.env      # add ANTHROPIC_API_KEY=..., delete the DESKBOT_DRY_RUN=1 line
 sudo systemctl restart deskbot
@@ -239,15 +247,47 @@ motion reactions and a status LED.
    - **Server address**: e.g. `1-2-3-4.sslip.io` (leave empty for a local server on a Mac)
    - **Port**: `443`
    - **Access token**: the server's `DESKBOT_TOKEN`
+   - **Claude API key** (optional): your own key, if the server doesn't provide one
 3. Save: the robot restarts, connects to Wi-Fi and the server and greets you with a happy face.
 
-To change the settings later, hold BOOT while powering on for 3 s: it goes back to the setup page.
+Everything can be changed later from the settings page at **http://deskbot.local**. If Wi-Fi changes (or you forget the
+page password), hold BOOT while powering on for 3 s: it goes back to the setup access point.
+
+### Settings page on the robot
+On the same Wi-Fi, open **http://deskbot.local** (or the robot's IP, shown in your router). The page is served by the
+robot itself; nothing goes through the internet.
+
+| Section | What you can change |
+|---|---|
+| Robot | Name, language (Turkish / English), voice, volume, screen brightness, always-listening on/off, motion reactions on/off |
+| Claude API key | Your own key. Write-only: the page only shows whether one is saved. Tick "Delete key" to remove it |
+| Face | Colour, LCD grid, glow, idle tricks, emotion motion, face pack upload / download / reset, try any of the 20 expressions on the robot |
+| Connection | Wi-Fi, server address, port, access token (changing these restarts the robot) |
+| Password | Optional password for the page (user name `deskbot`) |
+
+Most changes apply at once; a new name, language or key is sent to the server right away and starts a fresh conversation.
+The settings live in the ESP32's flash (NVS). It is not encrypted, so someone holding the robot could read the key out:
+put a spend limit on it in the Claude Console.
+
+### Face designer
+Make your own expressions in the browser: **[sefasaid.github.io/Deskbot/designer](https://sefasaid.github.io/Deskbot/designer/)**,
+or **http://deskbot.local/designer** (the robot carries a copy).
+
+- Pick an expression, change the eyes (9 shapes, size, position, brows), the mouth (width, smile, open, round, sideways,
+  smirk, wobble), blush, sweat and tears, and the colour. The preview uses the robot's own drawing code, ported to
+  JavaScript, with blinking, talking and motion.
+- **Download JSON** saves a face pack; on the robot's page, **Face → Upload file** puts it on the robot. Opened from the
+  robot, the designer has **Try on robot** and **Save to robot** buttons instead, with no download step.
+- A pack only stores the expressions you changed; the rest keep the built-in look. Packs are small JSON files
+  (`"format": "deskbot-face"`), easy to share. The robot keeps one on its FAT partition (`/face.json`).
+- After changing `docs/designer/index.html`, run `python3 firmware/tools/embed_designer.py` to update the copy in the
+  firmware.
 
 ---
 
 ## Using it
 
-### Call it by name (default, `config.h` → `HANDS_FREE 1`)
+### Call it by name (default; "Always listening" on the settings page)
 - Start your sentence with its name: **"DeskBot, what should I do today?"** Say only its name and it answers and listens.
 - For **8 seconds** after a reply you can carry on without the name.
 - When it hears a sound, the face switches to "listening" and the LED turns **red**.
@@ -302,28 +342,32 @@ while the rest are prepared.
 ## Settings
 
 ### Robot (`firmware/deskbot/config.h`)
+Most things are on the [settings page](#settings-page-on-the-robot); these are build-time settings and defaults.
+
 | Setting | Default | What |
 |---|---|---|
-| `HANDS_FREE` | 1 | 1 = call by name, 0 = button only |
+| `HANDS_FREE` | 1 | Default for "Always listening" (1 = call by name, 0 = button only) |
 | `DEFAULT_ROBOT_NAME` | "DeskBot" | Used when the name field is empty |
 | `LCD_ROTATION` | 1 | Set to 3 if the face is upside down |
 | `MIC_GAIN_SHIFT` | 14 | Lower = louder mic |
-| `SPEAKER_VOLUME` | 0.7 | 0..1 |
-| `IMU_REACTIONS` | 1 | Motion reactions (0 = off) |
+| `SPEAKER_VOLUME` | 0.7 | Default volume, 0..1 |
+| `IMU_REACTIONS` | 1 | Default for motion reactions |
 | `RGB_LED_BRIGHTNESS` | 24 | 0..255 |
 | `PIN_BTN_EXT` | 8 | Talk button pin (-1 = none) |
 
 ### Server (environment variables; on the VM `/etc/deskbot.env`, then `sudo systemctl restart deskbot`)
 | Setting | Default | What |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | – | Your Claude API key |
+| `ANTHROPIC_API_KEY` | – | Server's Claude API key (robots can bring their own) |
+| `DESKBOT_REQUIRE_ROBOT_KEY` | – | 1 = robots must send their own key; the server's is never used |
 | `DESKBOT_DRY_RUN` | – | 1 = canned replies, no Claude |
 | `DESKBOT_TOKEN` | – (random from `install.sh`) | Access token, also entered on the robot |
 | `DESKBOT_MODEL` | `claude-opus-5-5` | Claude model |
 | `DESKBOT_EFFORT` | `low` | Fast, short chat replies |
 | `DESKBOT_WHISPER` | `small` (`base` from `install.sh`) | Whisper model; `small` is more accurate but ~3× slower on 2 cores |
 | `DESKBOT_WHISPER_DEVICE` | `auto` | `auto` tries the Apple GPU, else CPU |
-| `DESKBOT_VOICE` | `tr-TR-EmelNeural` | edge-tts voice; male: `tr-TR-AhmetNeural` |
+| `DESKBOT_VOICE` | `tr-TR-EmelNeural` | Default Turkish voice; male: `tr-TR-AhmetNeural` |
+| `DESKBOT_VOICE_EN` | `en-US-AriaNeural` | Default English voice |
 | `DESKBOT_NAME` | `DeskBot` | Name used if a robot doesn't send one |
 | `DESKBOT_WAKE` | – | Extra nicknames, comma separated |
 | `DESKBOT_FOLLOWUP_S` | 8 | Seconds you can carry on without the name |
@@ -331,15 +375,15 @@ while the rest are prepared.
 | `DESKBOT_BIND` / `DESKBOT_PORT` | `0.0.0.0` / 8765 | `install.sh` binds to `127.0.0.1` behind Caddy |
 | `DESKBOT_DISCOVERY` | 1 | LAN auto-discovery (`install.sh` turns it off) |
 
-### Other languages
-Four things are Turkish today:
-1. Speech recognition: `language="tr"` in the two `transcribe` calls in `server/server.py`.
-2. Claude's instructions: `SYSTEM_PROMPT` in `server/server.py` (it also asks for short, spoken-style Turkish replies).
-3. The voice: `DESKBOT_VOICE` (any [edge-tts voice](https://github.com/rany2/edge-tts), e.g. `en-US-AriaNeural`).
-4. On-device texts (setup page, status messages, motion reactions) in `firmware/deskbot/`.
+### Languages
+Turkish and English are built in: pick one on the settings page. The robot sends the language to the server, which
+then uses it for speech recognition, Claude's instructions, the voice and its fixed lines; the robot's own screens
+follow too.
 
-The name matching also normalises Turkish letters; it works for other Latin-script languages as is. Pull requests that
-make the language a setting are welcome.
+To add another language: add a prompt to `SYSTEM_PROMPTS`, lines to `PHRASES` and a default voice to `VOICES` in
+`server/server.py` (any [edge-tts voice](https://github.com/rany2/edge-tts)), then the option to the settings page
+(`firmware/deskbot/web_page.h`) and the on-device texts (`L("…", "…")` calls). Name matching works for any Latin-script
+language.
 
 ---
 

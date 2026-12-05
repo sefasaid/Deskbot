@@ -10,6 +10,21 @@ enum class Emotion : uint8_t {
 const char* emotionId(Emotion e);          // "happy" ...
 Emotion emotionFromId(const char* id);     // unknown -> Neutral
 
+struct FaceParams;
+// Built-in expression for an emotion (ignores custom packs and colour).
+FaceParams defaultPreset(Emotion e);
+// Face packs (made in the web designer): replace single expressions. Applies on the next change.
+void setCustomPreset(Emotion e, const FaceParams& p);
+void clearCustomPresets();
+bool hasCustomPreset(Emotion e);
+void setFaceColor(uint32_t rgb);           // 0xRRGGBB for every expression; 0 = each preset's own
+
+struct AnimOptions {
+  bool idleTricks = true;   // glance, squint, hop, glitch while idle
+  bool motion = true;       // whole-face bounce / tremble / sway per emotion
+};
+extern AnimOptions animOptions;
+
 enum class EyeKind : uint8_t { Normal, Heart, Chevron, ClosedArc, ClosedLine, Caret, Star, Spiral, Cross };  // Caret = ^
 
 struct EyeShape {

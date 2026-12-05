@@ -15,6 +15,7 @@
 #include "config.h"
 #include "display.h"
 #include "face_render.h"
+#include "facepack.h"
 #include "net.h"
 
 static LGFX lcd;
@@ -37,6 +38,20 @@ static bool audioOk = false, lowBattWarned = false;
 // hands-free: mic streamed while idle; server says "heard" / "ignored" / "thinking"
 static bool hfOn = false, hfHeard = false, hfFollowup = false, hfAddressed = false;
 
+using net::L;
+
+static void applySettings() {   // after boot and whenever the settings page saves
+  const net::Settings& s = net::settings();
+  lcd.setBrightness(s.brightness);
+  audio::setVolume(s.volume / 100.0f);
+  ui::renderOptions.grid = s.lcdGrid;
+  ui::renderOptions.glow = s.glow;
+  ui::english = s.lang == "en";
+  animOptions.idleTricks = s.idleTricks;
+  animOptions.motion = s.motion;
+  setFaceColor(s.faceColor ? s.faceColor : facepack::color());
+}
+
 static void go(St s) {
   st = s;
   stSince = millis();
@@ -51,7 +66,7 @@ static void hfStop() {
 }
 
 static void hfPump() {   // call while Idle
-#if HANDS_FREE
+  if (!net::settings().handsFree) { hfStop(); return; }
   if (!audioOk || !net::wsConnected()) { hfOn = hfHeard = false; return; }
   if (!hfOn) {
     hfOn = true;
@@ -63,7 +78,6 @@ static void hfPump() {   // call while Idle
   static uint8_t buf[1280];
   size_t n;
   while ((n = audio::readMic(buf, sizeof(buf))) > 0) net::wsSendBin(buf, n);
-#endif
 }
 
 // ------------------------------------------------------------ buttons
@@ -113,7 +127,7 @@ static void onServerText(const char* json, size_t len) {
   } else if (!strcmp(type, "audio_end")) {
     audio::playEnd();
   } else if (!strcmp(type, "error")) {
-    caption = (const char*)(doc["text"] | "Bir sorun oldu.");
+    caption = (const char*)(doc["text"] | L("Bir sorun oldu.", "Something went wrong."));
     face.setEmotion(Emotion::Confused, 4000);
     if (st == St::Thinking) go(St::Idle);
   }
@@ -149,7 +163,7 @@ static int rssiBars() {
 
 static void startOta() {
   ArduinoOTA.setHostname(OTA_HOSTNAME);
-  ArduinoOTA.onStart([] { audio::playStop(); caption = "Güncelleniyor…"; });
+  ArduinoOTA.onStart([] { audio::playStop(); caption = L("Güncelleniyor…", "Updating…"); });
   ArduinoOTA.begin();
 }
 
@@ -180,6 +194,12 @@ void setup() {
   audioOk = audio::begin();
   if (!audioOk) Serial.println("[audio] I2S init failed");
   net::load();
+  facepack::begin();
+  applySettings();
+  net::setHooks({applySettings, [](const char* id, uint32_t hold) {
+                   face.setEmotion(emotionFromId(id), hold);
+                   lastActivity = millis();
+                 }});
 
   // hold the button during boot for 3 s -> forget Wi-Fi
   uint32_t t0 = millis();
@@ -212,6 +232,7 @@ void loop() {
     case St::Wifi:
       if (WiFi.status() == WL_CONNECTED) {
         startOta();
+        net::startWebUi();   // settings page: http://deskbot.local
         go(St::FindServer);
       } else if (now - stSince > 20000) {   // wrong password / out of range -> portal
         WiFi.disconnect();
@@ -274,7 +295,7 @@ void loop() {
 
     case St::Thinking:
       if (now - stSince > 45000) {
-        caption = "Cevap gelmedi, tekrar dener misin?";
+        caption = L("Cevap gelmedi, tekrar dener misin?", "No answer came, can you try again?");
         face.setEmotion(Emotion::Confused, 3000);
         go(St::Idle);
       }
@@ -303,28 +324,27 @@ void loop() {
   }
 
   net::wsLoop();
+  net::webLoop();
   if (WiFi.status() == WL_CONNECTED) ArduinoOTA.handle();
 
   // ---------------- body: motion reactions, battery, status LED ----------------
   board::Motion mv = board::imuUpdate(now);
-#if IMU_REACTIONS
-  if (mv != board::Motion::None && st == St::Idle) {
+  if (net::settings().imuReactions && mv != board::Motion::None && st == St::Idle) {
     lastActivity = now;
     switch (mv) {
-      case board::Motion::Shaken:      face.setEmotion(Emotion::Dizzy, 2500); caption = "Başım döndü!"; break;
-      case board::Motion::KnockedOver: face.setEmotion(Emotion::Dead); caption = "Düştüm… beni kaldırır mısın?"; break;
-      case board::Motion::BackUpright: face.setEmotion(Emotion::Happy, 2000); caption = "Teşekkürler!"; break;
+      case board::Motion::Shaken:      face.setEmotion(Emotion::Dizzy, 2500); caption = L("Başım döndü!", "I'm so dizzy!"); break;
+      case board::Motion::KnockedOver: face.setEmotion(Emotion::Dead); caption = L("Düştüm… beni kaldırır mısın?", "I fell over… can you pick me up?"); break;
+      case board::Motion::BackUpright: face.setEmotion(Emotion::Happy, 2000); caption = L("Teşekkürler!", "Thank you!"); break;
       case board::Motion::PickedUp:    face.setEmotion(Emotion::Excited, 1500); break;
       default: break;
     }
   }
-#endif
   board::batteryUpdate(now);
   int batt = board::batteryPercent();
   if (batt >= 0 && batt < 10 && !lowBattWarned && st == St::Idle) {
     lowBattWarned = true;
     face.setEmotion(Emotion::Sleepy, 4000);
-    caption = "Pilim azaldı, beni şarj eder misin?";
+    caption = L("Pilim azaldı, beni şarj eder misin?", "My battery is low, can you charge me?");
     lastActivity = now;
   } else if (batt > 20) {
     lowBattWarned = false;
@@ -355,7 +375,8 @@ void loop() {
     case St::Error: ui::drawError(canvas, now, errTitle.c_str(), errDetail.c_str()); break;
     default: {
       if (st == St::Idle && !net::wsConnected() && now - stSince > 5000) {
-        ui::drawError(canvas, now, "Sunucuya ulaşılamadı", "Mac'te server.py açık mı? Aynı Wi-Fi ağında mısınız?");
+        ui::drawError(canvas, now, L("Sunucuya ulaşılamadı", "Can't reach the server"),
+                      L("server.py açık mı? Ayarlar: deskbot.local", "Is server.py running? Settings: deskbot.local"));
         break;
       }
       face.setMicLevel(audio::micLevel());

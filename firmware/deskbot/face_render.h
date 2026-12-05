@@ -28,6 +28,13 @@ struct SetupInfo {
   const char* url = "http://192.168.4.1";
 };
 
+struct RenderOptions {
+  bool grid = true;   // fine LCD dot grid over the face
+  bool glow = true;   // soft light around every shape
+};
+extern RenderOptions renderOptions;
+extern bool english;   // on-screen texts in English instead of Turkish
+
 void begin(LGFX_Sprite& s);   // loads fonts
 void drawBoot(LGFX_Sprite& s, uint32_t t, float progress);
 void drawWifiConnecting(LGFX_Sprite& s, uint32_t t, const char* ssid);

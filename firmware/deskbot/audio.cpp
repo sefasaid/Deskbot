@@ -8,6 +8,8 @@
 #include "freertos/task.h"
 #include "config.h"
 
+static float g_volume = SPEAKER_VOLUME;   // changed from the settings page
+
 namespace audio {
 namespace {
 
@@ -105,7 +107,7 @@ void task(void*) {
       beepLeft_ -= k;
     }
     for (size_t i = 0; i < BLOCK; i++) {
-      int32_t s = (int32_t)(mono[i] * SPEAKER_VOLUME);
+      int32_t s = (int32_t)(mono[i] * g_volume);
       txBuf[i * 2] = txBuf[i * 2 + 1] = s << 16;
     }
     size_t wrote = 0;
@@ -174,5 +176,8 @@ float playProgress() {
 float talkLevel() { return talkLvl_; }
 
 void beep(uint16_t freq, uint16_t ms) { beepFreq_ = freq; beepLeft_ = (uint32_t)AUDIO_RATE * ms / 1000; }
+
+void setVolume(float v) { g_volume = v < 0 ? 0 : v > 1 ? 1 : v; }
+float volume() { return g_volume; }
 
 }  // namespace audio

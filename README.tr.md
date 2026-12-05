@@ -164,7 +164,15 @@ sorulunca içindeki IP'yi döndürür; trafik ondan geçmez. Kendi alan adın ol
 `/etc/caddy/Caddyfile` içindeki adı değiştir (`sudo systemctl reload caddy`) ya da betiği `DESKBOT_HOST` ile çalıştır.
 
 ### Claude anahtarını eklemek
-Anahtarı kimseyle paylaşma, repoya koyma. Sunucuya bağlan:
+İki yol var, birlikte de kullanılabilir:
+
+- **Robotta (sunucunu başkaları da kullanıyorsa önerilen):** her sahip kendi anahtarını robotun ayar sayfasına yazar
+  (bkz. [Robotun ayar sayfası](#robotun-ayar-sayfası)). Anahtar robotta kalır, sunucuya bağlantının ilk mesajında
+  gider; bunu sadece `wss://` (443) üzerinden ya da ev ağı içinde yapar. Sunucu anahtarı sadece o robot için kullanır,
+  loglara yazmaz. `DESKBOT_REQUIRE_ROBOT_KEY=1` yaparsan anahtarsız robotlar seninkini harcayamaz.
+- **Sunucuda:** bütün robotlar için tek anahtar.
+
+Anahtarı kimseyle paylaşma, repoya koyma. Sunucu anahtarı için sunucuya bağlan:
 ```sh
 sudo nano /etc/deskbot.env      # ANTHROPIC_API_KEY=... ekle, DESKBOT_DRY_RUN=1 satırını sil
 sudo systemctl restart deskbot
@@ -227,15 +235,47 @@ durum LED'i.
    - **Sunucu adresi**: ör. `1-2-3-4.sslip.io` (Mac'te yerel sunucu kullanıyorsan boş bırak)
    - **Port**: `443`
    - **Erişim anahtarı**: sunucudaki `DESKBOT_TOKEN` (`sudo grep DESKBOT_TOKEN /etc/deskbot.env`)
+   - **Claude API anahtarı** (isteğe bağlı): sunucuda anahtar yoksa kendi anahtarın
 3. Kaydet → robot yeniden başlar, Wi-Fi'ya ve sunucuya bağlanır, mutlu yüzle selam verir.
 
-Ayarları değiştirmek için: BOOT tuşuna basılı tutarak aç, 3 sn bekle → kurulum sayfasına döner.
+Sonradan her şeyi **http://deskbot.local** ayar sayfasından değiştirebilirsin. Wi-Fi değişirse (ya da sayfanın
+şifresini unutursan) BOOT tuşuna basılı tutarak aç, 3 sn bekle → kurulum ağına döner.
+
+### Robotun ayar sayfası
+Robotla aynı Wi-Fi'deyken **http://deskbot.local** adresini aç (ya da modemde görünen IP'sini). Sayfayı robotun kendisi
+sunar, internete hiçbir şey gitmez.
+
+| Bölüm | Neler değişir |
+|---|---|
+| Robot | Ad, dil (Türkçe / İngilizce), ses, ses düzeyi, ekran parlaklığı, hep dinleme açık/kapalı, hareket tepkileri açık/kapalı |
+| Claude API anahtarı | Kendi anahtarın. Sadece yazılır: sayfa yalnızca kayıtlı olup olmadığını gösterir. "Anahtarı sil" ile kaldırılır |
+| Yüz | Renk, LCD ızgarası, parıltı, kendi kendine oyunlar, duygu hareketleri, yüz paketi yükle / indir / sıfırla, 20 ifadeyi robotta dene |
+| Bağlantı | Wi-Fi, sunucu adresi, port, erişim anahtarı (değişirse robot yeniden başlar) |
+| Şifre | Sayfa için isteğe bağlı şifre (kullanıcı adı `deskbot`) |
+
+Çoğu değişiklik hemen uygulanır; yeni ad, dil ya da anahtar sunucuya anında gider ve yeni bir sohbet başlar. Ayarlar
+ESP32'nin flash belleğinde (NVS) durur. Şifreli değildir, robotu eline alan biri anahtarı okuyabilir: Claude
+Console'da anahtara harcama sınırı koy.
+
+### Yüz tasarımcısı
+Kendi ifadelerini tarayıcıda yap: **[sefasaid.github.io/Deskbot/designer](https://sefasaid.github.io/Deskbot/designer/)**
+ya da **http://deskbot.local/designer** (robotun içinde de bir kopyası var).
+
+- Bir ifade seç; gözleri (9 şekil, boyut, konum, kaşlar), ağzı (genişlik, gülümseme, açıklık, yuvarlak, yana kayma, yan
+  gülüş, titreme), kızarma, ter ve gözyaşını, rengi değiştir. Önizleme robotun kendi çizim kodunun JavaScript'e
+  çevrilmiş hali; göz kırpma, konuşma ve hareketler de var.
+- **JSON indir** yüz paketini kaydeder; robotun sayfasında **Yüz → Dosya yükle** ile robota koyarsın. Tasarımcıyı
+  robottan açarsan indirmeye gerek kalmaz: **Robotta dene** ve **Robota kaydet** düğmeleri çıkar.
+- Paket sadece değiştirdiğin ifadeleri tutar, gerisi yerleşik haliyle kalır. Paketler küçük JSON dosyaları
+  (`"format": "deskbot-face"`), kolayca paylaşılır. Robot birini FAT bölümünde (`/face.json`) saklar.
+- `docs/designer/index.html` değişince firmware'deki kopyayı güncellemek için:
+  `python3 firmware/tools/embed_designer.py`
 
 ---
 
 ## Kullanım
 
-### Adıyla çağırma (varsayılan, `config.h` → `HANDS_FREE 1`)
+### Adıyla çağırma (varsayılan; ayar sayfasında "Hep dinlesin")
 - Cümleye robotun adıyla başla: **"DeskBot, bugün ne yapsam?"** Sadece adını söylersen "Efendim?" der ve dinler.
 - Cevabından sonraki **8 saniye** adını söylemeden devam edebilirsin.
 - Bir ses duyunca yüz "dinliyor" olur, LED **kırmızı** yanar.
@@ -287,34 +327,44 @@ Claude'un cevabı akış hâlinde gelir; her cümle bitince hemen sese çevrilir
 ## Ayarlar
 
 ### Robot (`firmware/deskbot/config.h`)
+Çoğu ayar [ayar sayfasında](#robotun-ayar-sayfası); bunlar derleme ayarları ve varsayılanlar.
+
 | Ayar | Varsayılan | Ne |
 |---|---|---|
-| `HANDS_FREE` | 1 | 1 = adıyla çağırma, 0 = sadece tuşla |
+| `HANDS_FREE` | 1 | "Hep dinlesin" varsayılanı (1 = adıyla çağırma, 0 = sadece tuşla) |
 | `DEFAULT_ROBOT_NAME` | "DeskBot" | Kurulum sayfasında ad boşsa |
 | `LCD_ROTATION` | 1 | Yüz ters görünürse 3 yap |
 | `MIC_GAIN_SHIFT` | 14 | Küçültürsen mikrofon daha yüksek |
-| `SPEAKER_VOLUME` | 0.7 | 0..1 |
-| `IMU_REACTIONS` | 1 | Hareket tepkileri (0 = kapalı) |
+| `SPEAKER_VOLUME` | 0.7 | Varsayılan ses düzeyi, 0..1 |
+| `IMU_REACTIONS` | 1 | Hareket tepkileri varsayılanı |
 | `RGB_LED_BRIGHTNESS` | 24 | 0..255 |
 | `PIN_BTN_EXT` | 8 | Konuşma tuşu pini (-1 = yok) |
 
 ### Sunucu (ortam değişkenleri; Linux sunucuda `/etc/deskbot.env`, değiştirince `sudo systemctl restart deskbot`)
 | Ayar | Varsayılan | Ne |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | – | Claude anahtarı |
+| `ANTHROPIC_API_KEY` | – | Sunucunun Claude anahtarı (robotlar kendi anahtarını da getirebilir) |
+| `DESKBOT_REQUIRE_ROBOT_KEY` | – | 1 = robotlar kendi anahtarını göndermek zorunda; sunucununki hiç kullanılmaz |
 | `DESKBOT_DRY_RUN` | – | 1 = Claude'suz deneme cevabı |
 | `DESKBOT_TOKEN` | – (`install.sh` rastgele üretir) | Erişim anahtarı (robota da girilir) |
 | `DESKBOT_MODEL` | `claude-opus-5-5` | Claude modeli |
 | `DESKBOT_EFFORT` | `low` | Kısa sohbet için hızlı |
 | `DESKBOT_WHISPER` | `small` (`install.sh`: `base`) | `small` daha doğru ama 2 çekirdekte ~3× yavaş |
 | `DESKBOT_WHISPER_DEVICE` | `auto` | `auto` = varsa Apple GPU, yoksa işlemci |
-| `DESKBOT_VOICE` | `tr-TR-EmelNeural` | Erkek ses: `tr-TR-AhmetNeural` |
+| `DESKBOT_VOICE` | `tr-TR-EmelNeural` | Varsayılan Türkçe ses; erkek: `tr-TR-AhmetNeural` |
+| `DESKBOT_VOICE_EN` | `en-US-AriaNeural` | Varsayılan İngilizce ses |
 | `DESKBOT_NAME` | `DeskBot` | Robot ad göndermezse kullanılan ad |
 | `DESKBOT_WAKE` | – | Ek takma adlar, virgülle (ör. `Robi,Robocuk`) |
 | `DESKBOT_FOLLOWUP_S` | 8 | Cevaptan sonra adsız devam süresi |
 | `DESKBOT_VAD_MIN` | 300 | Oda gürültüsü robotu tetikliyorsa artır, seni duymuyorsa azalt |
 | `DESKBOT_BIND` / `DESKBOT_PORT` | `0.0.0.0` / 8765 | `install.sh` Caddy arkasında `127.0.0.1` yapar |
 | `DESKBOT_DISCOVERY` | 1 | Yerel ağda otomatik bulma (`install.sh` kapatır) |
+
+### Dil
+Türkçe ve İngilizce hazır: ayar sayfasından seç. Robot dili sunucuya bildirir; sunucu ses tanımayı, Claude'un
+talimatlarını, sesi ve hazır cümleleri ona göre seçer, robotun kendi ekranları da dile uyar. Başka dil eklemek için
+`server/server.py` içinde `SYSTEM_PROMPTS`, `PHRASES` ve `VOICES`'a, ayar sayfasına (`firmware/deskbot/web_page.h`) ve
+cihazdaki metinlere (`L("…", "…")`) ekleme yapman yeterli.
 
 ---
 

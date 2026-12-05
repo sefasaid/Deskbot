@@ -4,10 +4,15 @@
 #include "fonts_tr.h"
 
 #ifndef FACE_LCD_GRID
-#define FACE_LCD_GRID 1   // fine dot grid over the face, like a real LCD seen up close
+#define FACE_LCD_GRID 1   // default: fine dot grid over the face, like a real LCD seen up close
 #endif
 
 namespace ui {
+RenderOptions renderOptions{FACE_LCD_GRID != 0, true};
+bool english = false;
+namespace {
+const char* L(const char* tr, const char* en) { return english ? en : tr; }
+}
 namespace {
 
 constexpr uint32_t BG = 0x000000;
@@ -355,7 +360,7 @@ void drawFace(LGFX_Sprite& s, const FaceFrame& f, const Overlay& ov) {
   // glow passes (wide and dim), then the core
   const float grow[4] = {7, 4.5f, 2, 0};
   const float gain[4] = {0.05f, 0.09f, 0.17f, 1};
-  for (int pass = 0; pass < 4; pass++) {
+  for (int pass = renderOptions.glow ? 0 : 3; pass < 4; pass++) {
     const float g = grow[pass];
     const uint32_t c = scale(col, gain[pass]);
     for (int i = 0; i < 2; i++) {
@@ -372,9 +377,7 @@ void drawFace(LGFX_Sprite& s, const FaceFrame& f, const Overlay& ov) {
   }
   drawExtras(s, f, ox, oy, col);
   if (f.glitch > 0) glitchBands(s, f.glitchSeed);
-#if FACE_LCD_GRID
-  lcdGrid(s, 0, H);
-#endif
+  if (renderOptions.grid) lcdGrid(s, 0, H);
 
   if (ov.recording) {
     int x = W / 2 - 26, y = 4;
@@ -438,7 +441,7 @@ void drawWifiConnecting(LGFX_Sprite& s, uint32_t t, const char* ssid) {
   font(s, F18);
   s.setTextDatum(textdatum_t::middle_center);
   s.setTextColor(TXT);
-  s.drawString("Wi-Fi'ye bağlanıyor…", W / 2, 116);
+  s.drawString(L("Wi-Fi'ye bağlanıyor…", "Joining Wi-Fi…"), W / 2, 116);
   font(s, F14);
   s.setTextColor(SUB);
   s.drawString(ssid ? ssid : "", W / 2, 140);
@@ -455,16 +458,16 @@ void drawWifiSetup(LGFX_Sprite& s, uint32_t t, const SetupInfo& info) {
   font(s, F18);
   s.setTextDatum(textdatum_t::top_left);
   s.setTextColor(ACCENT);
-  s.drawString("Kurulum", x, 16);
+  s.drawString(L("Kurulum", "Setup"), x, 16);
   font(s, F14);
   s.setTextColor(TXT);
-  s.drawString("1. Kodu okut veya", x, 46);
-  s.drawString("   bu ağa bağlan:", x, 64);
+  s.drawString(L("1. Kodu okut veya", "1. Scan the code or"), x, 46);
+  s.drawString(L("   bu ağa bağlan:", "   join this network:"), x, 64);
   s.setTextColor(YELLOW);
   s.drawString(info.apName, x + 8, 84);
   s.setTextColor(TXT);
-  s.drawString("2. Açılan sayfada", x, 108);
-  s.drawString("   Wi-Fi'ni seç.", x, 126);
+  s.drawString(L("2. Açılan sayfada", "2. On the page that"), x, 108);
+  s.drawString(L("   Wi-Fi'ni seç.", "   opens, pick Wi-Fi."), x, 126);
   s.setTextColor(SUB);
   s.drawString(info.url, x, 148);
   (void)t;
@@ -476,10 +479,10 @@ void drawServerSearch(LGFX_Sprite& s, uint32_t t) {
   font(s, F18);
   s.setTextDatum(textdatum_t::middle_center);
   s.setTextColor(TXT);
-  s.drawString("Sunucu aranıyor…", W / 2, 116);
+  s.drawString(L("Sunucu aranıyor…", "Looking for the server…"), W / 2, 116);
   font(s, F14);
   s.setTextColor(SUB);
-  s.drawString("Mac'te server.py çalışıyor mu?", W / 2, 140);
+  s.drawString(L("server.py çalışıyor mu?", "Is server.py running?"), W / 2, 140);
 }
 
 void drawError(LGFX_Sprite& s, uint32_t t, const char* title, const char* detail) {

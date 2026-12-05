@@ -27,5 +27,7 @@ float talkLevel();                     // 0..1 envelope of what is being played
 size_t playFree();
 
 void beep(uint16_t freq, uint16_t ms); // short UI tone (queued)
+void setVolume(float v);               // 0..1
+float volume();
 
 }  // namespace audio

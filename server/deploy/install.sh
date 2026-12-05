@@ -35,6 +35,7 @@ DESKBOT_WHISPER=base
 DESKBOT_WHISPER_DEVICE=cpu
 # Claude key: sudo nano /etc/deskbot.env, add it, remove DESKBOT_DRY_RUN, then: sudo systemctl restart deskbot
 # ANTHROPIC_API_KEY=your-key-here
+# DESKBOT_REQUIRE_ROBOT_KEY=1   # robots bring their own key (settings page), the server has none
 DESKBOT_DRY_RUN=1
 EOF
   sudo chmod 600 $ENVF

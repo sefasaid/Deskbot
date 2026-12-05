@@ -17,7 +17,7 @@ EyeShape eye(float w, float h, EyeKind k = EyeKind::Normal, float dy = 0, float 
 }
 constexpr float D = 30;   // eye dot diameter
 
-FaceParams preset(Emotion e) {
+FaceParams builtin(Emotion e) {
   const EyeShape dot = eye(D, D);
   //          eyes        mouthW curve open round  x  tilt  colour blush sweat wave tears
   FaceParams p{{dot, dot}, 62,   0,    0,   0,     0, 0,    LCD,   0,    0,    0,   0};
@@ -85,6 +85,17 @@ FaceParams preset(Emotion e) {
   return p;
 }
 
+FaceParams g_custom[(int)Emotion::COUNT];
+bool g_hasCustom[(int)Emotion::COUNT] = {};
+uint32_t g_color = 0;
+
+FaceParams preset(Emotion e) {
+  int i = (int)e;
+  FaceParams p = (i < (int)Emotion::COUNT && g_hasCustom[i]) ? g_custom[i] : builtin(e);
+  if (g_color) p.eyeColor = g_color;
+  return p;
+}
+
 float lerp(float a, float b, float t) { return a + (b - a) * t; }
 uint32_t lerpColor(uint32_t a, uint32_t b, float t) {
   uint32_t out = 0;
@@ -117,6 +128,18 @@ FaceParams lerpFace(const FaceParams& a, const FaceParams& b, float t) {
 }
 float easeInOut(float t) { return t < 0.5f ? 2 * t * t : 1 - powf(-2 * t + 2, 2) / 2; }
 }  // namespace
+
+AnimOptions animOptions;
+
+FaceParams defaultPreset(Emotion e) { return builtin(e); }
+void setCustomPreset(Emotion e, const FaceParams& p) {
+  if ((int)e >= (int)Emotion::COUNT) return;
+  g_custom[(int)e] = p;
+  g_hasCustom[(int)e] = true;
+}
+void clearCustomPresets() { for (auto& h : g_hasCustom) h = false; }
+bool hasCustomPreset(Emotion e) { return (int)e < (int)Emotion::COUNT && g_hasCustom[(int)e]; }
+void setFaceColor(uint32_t rgb) { g_color = rgb & 0xFFFFFF; }
 
 const char* emotionId(Emotion e) {
   uint8_t i = (uint8_t)e;
@@ -223,7 +246,7 @@ void FaceAnimator::update(uint32_t now) {
 
   // idle tricks: small things it does by itself when nothing happens
   float jx = 0, jy = 0, glitch = 0;
-  const bool quiet = target_ == Emotion::Neutral && talk_ < 0.02f && mic_ < 0.05f;
+  const bool quiet = animOptions.idleTricks && target_ == Emotion::Neutral && talk_ < 0.02f && mic_ < 0.05f;
   if (!quiet) { if (nextTrick_ < now + 4000) nextTrick_ = now + 4000; trick_ = 0; }
   else if (!trick_ && now >= nextTrick_) { trick_ = 1 + rnd() % 4; trickStart_ = now; }
   if (trick_) {
@@ -251,7 +274,7 @@ void FaceAnimator::update(uint32_t now) {
 
   // per-emotion motion of the whole face
   const float ts = now / 1000.0f;
-  switch (target_) {
+  switch (animOptions.motion ? target_ : Emotion::Neutral) {
     case Emotion::Laugh:   jy += -fabsf(sinf(ts * 11)) * 5; break;                     // bouncing with laughter
     case Emotion::Excited: jy += -fabsf(sinf(ts * 7)) * 8; break;                      // hopping
     case Emotion::Scared:  jx += sinf(ts * 70) * 1.6f; jy += cosf(ts * 53) * 1.0f; break;   // trembling

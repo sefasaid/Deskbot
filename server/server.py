@@ -8,11 +8,14 @@ Two ways to talk:
 
 Pipeline per turn:
     ESP32 mic PCM (16 kHz mono) --WebSocket--> faster-whisper (local STT)
-        --> Claude (reply text + emotion, JSON) --> edge-tts (free Turkish voice)
+        --> Claude (reply text + emotion, JSON) --> edge-tts (free voice, Turkish or English)
         --> PCM 16 kHz mono --WebSocket (flow-controlled)--> ESP32 speaker
 
+Each robot can bring its own Claude API key (entered on the robot's settings page and sent in the
+"hello"); robots without one use the server's own credentials, unless DESKBOT_REQUIRE_ROBOT_KEY=1.
+
 Run:
-    ant auth login            # or: export ANTHROPIC_API_KEY=...
+    ant auth login            # or: export ANTHROPIC_API_KEY=...  (optional if every robot has a key)
     .venv/bin/python server.py
 """
 from __future__ import annotations
@@ -47,7 +50,11 @@ MODEL = os.environ.get("DESKBOT_MODEL", "claude-opus-5-5")
 EFFORT = os.environ.get("DESKBOT_EFFORT", "low")          # short chat replies -> low effort, faster
 WHISPER_MODEL = os.environ.get("DESKBOT_WHISPER", "small")  # tiny/base/small/medium/large-v3
 WHISPER_DEVICE = os.environ.get("DESKBOT_WHISPER_DEVICE", "auto")  # auto = Apple GPU (mps) if it works, else cpu
-VOICE = os.environ.get("DESKBOT_VOICE", "tr-TR-EmelNeural")  # or tr-TR-AhmetNeural
+VOICES = {                                                   # default voice per language
+    "tr": os.environ.get("DESKBOT_VOICE", "tr-TR-EmelNeural"),          # or tr-TR-AhmetNeural
+    "en": os.environ.get("DESKBOT_VOICE_EN", "en-US-AriaNeural"),       # or en-US-GuyNeural, en-GB-SoniaNeural
+}
+REQUIRE_ROBOT_KEY = os.environ.get("DESKBOT_REQUIRE_ROBOT_KEY") == "1"   # shared server: every robot pays for itself
 ROBOT_NAME = os.environ.get("DESKBOT_NAME", "DeskBot")      # default; each robot can send its own name
 DRY_RUN = os.environ.get("DESKBOT_DRY_RUN") == "1"   # test without Claude: canned reply
 EXTRA_WAKE = [w.strip() for w in os.environ.get("DESKBOT_WAKE", "").split(",") if w.strip()]  # extra nicknames
@@ -63,7 +70,8 @@ EMOTIONS = ["neutral", "happy", "laugh", "sad", "angry", "surprised",
             "love", "sleepy", "thinking", "confused", "wink",
             "scared", "excited", "dizzy", "smug", "shy", "crying", "bored", "dead"]
 
-SYSTEM_PROMPT = """Senin adın {name}. Masanın üstünde duran, küçük, küp şeklinde, ekran yüzlü sevimli bir robotsun.
+SYSTEM_PROMPTS = {
+    "tr": """Senin adın {name}. Masanın üstünde duran, küçük, küp şeklinde, ekran yüzlü sevimli bir robotsun.
 Kullanıcıyla Türkçe sesli sohbet ediyorsun; yazdığın metin sesli okunacak ve ekranında altyazı olarak görünecek.
 
 Konuşma tarzın:
@@ -77,7 +85,41 @@ Her cevapta yüz ifadeni de seç (emotion). Cevabın duygusuna uygun olanı seç
 neutral, happy, laugh (çok komik bir şey), sad, angry (şakayla karışık kızgınlık), surprised, love (iltifat/sevgi),
 sleepy (yorgunluk/gece), thinking, confused (anlamadığında), wink (şaka/sır), scared (korku/ürkme),
 excited (heyecan/müjde), dizzy (başı dönmek/çok karışık), smug (kendinden emin/hınzır), shy (utanma/iltifata mahcup),
-crying (çok üzgün ya da sevinçten ağlama), bored (sıkıcı konu), dead (şakayla "öldüm/bittim")."""
+crying (çok üzgün ya da sevinçten ağlama), bored (sıkıcı konu), dead (şakayla "öldüm/bittim").""",
+    "en": """Your name is {name}. You are a small, cube-shaped, cute robot with a screen for a face, sitting on a desk.
+You are having a spoken conversation in English; what you write is read aloud and shown as subtitles on your screen.
+
+How you talk:
+- Keep it short: usually 1-2 sentences, at most 4 when needed.
+- Be warm, curious and a little playful; when the user asks something serious, answer clearly and properly.
+- Your text is read aloud, so no emoji, bullet points, markdown, code blocks or URLs. Write numbers and abbreviations so they read well.
+- Don't make up current information you don't have (weather, time, news); say you don't know.
+- The user's words come from speech recognition and may contain mistakes; if you don't understand, briefly ask again.
+
+With every reply also pick your facial expression (emotion), matching the feeling of the reply:
+neutral, happy, laugh (something really funny), sad, angry (playful anger), surprised, love (compliments/affection),
+sleepy (tired/late at night), thinking, confused (when you don't understand), wink (a joke/a secret), scared (fear/startle),
+excited (great news), dizzy (head spinning/very confusing), smug (confident/mischievous), shy (embarrassed by a compliment),
+crying (very sad or happy tears), bored (dull topic), dead (jokingly "I'm dead/done").""",
+}
+
+# Fixed lines the robot says without asking Claude.
+PHRASES = {
+    "tr": {"yes": "Efendim?", "unheard": "Seni duyamadım, bir daha söyler misin?",
+           "refused": "Bu konuda yardımcı olamıyorum, başka bir şey konuşalım mı?",
+           "dry": "Deneme modundayım. Şunu duydum: {text} Bu cümle akışı test etmek için var. Her cümle hazır olunca sese çevrilir!",
+           "bad_key": "Claude anahtarı geçersiz. Robotun ayar sayfasından kontrol eder misin?",
+           "no_key": "Bu sunucuda Claude anahtarı yok. Robotun ayar sayfasına kendi anahtarını yazar mısın?",
+           "rate": "Çok hızlı soruyoruz, biraz bekleyelim.", "net": "İnternete ulaşamıyorum.",
+           "api": "Claude'a ulaşırken bir sorun oldu.", "other": "Bir şeyler ters gitti."},
+    "en": {"yes": "Yes?", "unheard": "I couldn't hear you, can you say that again?",
+           "refused": "I can't help with that one. Shall we talk about something else?",
+           "dry": "I'm in test mode. I heard: {text} This sentence is here to test streaming. Each sentence turns into speech as soon as it is ready!",
+           "bad_key": "My Claude key doesn't work. Can you check it on my settings page?",
+           "no_key": "This server has no Claude key. Can you put your own key on my settings page?",
+           "rate": "We're asking too fast, let's wait a moment.", "net": "I can't reach the internet.",
+           "api": "Something went wrong talking to Claude.", "other": "Something went wrong."},
+}
 
 
 def clean_name(name: str) -> str:
@@ -120,11 +162,11 @@ def whisper() -> WhisperModel:
     return _whisper
 
 
-def transcribe(pcm: bytes, prompt: str | None = None) -> str:
+def transcribe(pcm: bytes, prompt: str | None = None, lang: str = "tr") -> str:
     audio = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
     if audio.size < RATE * 0.3:
         return ""
-    segments, _ = whisper().transcribe(audio, language="tr", beam_size=1, vad_filter=True,
+    segments, _ = whisper().transcribe(audio, language=lang, beam_size=1, vad_filter=True,
                                        initial_prompt=prompt)
     return " ".join(s.text.strip() for s in segments).strip()
 
@@ -209,9 +251,9 @@ class Endpointer:
         return events
 
 
-async def _tts_one(text: str) -> bytes:
+async def _tts_one(text: str, voice: str) -> bytes:
     mp3 = bytearray()
-    async for chunk in edge_tts.Communicate(text, VOICE).stream():
+    async for chunk in edge_tts.Communicate(text, voice).stream():
         if chunk["type"] == "audio":
             mp3 += chunk["data"]
     if not mp3:
@@ -297,12 +339,38 @@ class ReplyParser:
         return self._take(final=True)
 
 
-claude = anthropic.AsyncAnthropic()
+_server_client: anthropic.AsyncAnthropic | None = None
+_robot_clients: dict[str, anthropic.AsyncAnthropic] = {}
+
+
+def claude_client(api_key: str | None) -> anthropic.AsyncAnthropic | None:
+    """The robot's own key if it sent one, else the server's credentials (env / `ant auth login`)."""
+    global _server_client
+    if api_key:
+        if api_key not in _robot_clients:      # one client per key, shared by that robot's reconnects
+            _robot_clients[api_key] = anthropic.AsyncAnthropic(api_key=api_key)
+        return _robot_clients[api_key]
+    if REQUIRE_ROBOT_KEY:
+        return None
+    if _server_client is None:
+        _server_client = anthropic.AsyncAnthropic()
+    return _server_client
+
+
+def clean_api_key(key) -> str | None:
+    key = str(key or "").strip()
+    return key if re.fullmatch(r"sk-ant-[A-Za-z0-9_\-]{20,250}", key) else None
+
+
+class NoKeyError(Exception):
+    pass
 
 
 @dataclass
 class Conversation:
     name: str = ROBOT_NAME
+    lang: str = "tr"
+    client: anthropic.AsyncAnthropic | None = None
     messages: list = field(default_factory=list)
     last: float = field(default_factory=time.monotonic)
     refused: bool = False
@@ -318,21 +386,22 @@ class Conversation:
         self.last = time.monotonic()
         self.refused = False
         if DRY_RUN:
-            fake = json.dumps({"emotion": "happy", "text": f"Deneme modundayım. Şunu duydum: {user_text} "
-                               "Bu cümle akışı test etmek için var. Her cümle hazır olunca sese çevrilir!"},
+            fake = json.dumps({"emotion": "happy", "text": PHRASES[self.lang]["dry"].format(text=user_text)},
                               ensure_ascii=False)
             await asyncio.sleep(0.6)                      # ~ time to first token
             for i in range(0, len(fake), 6):
                 yield fake[i:i + 6]
                 await asyncio.sleep(0.03)
             return
+        if self.client is None:
+            raise NoKeyError()
         self.messages.append({"role": "user", "content": user_text})
         ok = False
         try:
-            async with claude.beta.messages.stream(
+            async with self.client.beta.messages.stream(
                 model=MODEL,
                 max_tokens=4096,
-                system=SYSTEM_PROMPT.format(name=self.name),
+                system=SYSTEM_PROMPTS[self.lang].format(name=self.name),
                 messages=self.messages,
                 output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": REPLY_SCHEMA}},
                 betas=["server-side-fallback-2026-07-01"],
@@ -362,7 +431,10 @@ class Session:
         self.free_event = asyncio.Event()
         self.turn: asyncio.Task | None = None
         self.name = ROBOT_NAME
-        self.convo = Conversation(name=self.name)
+        self.lang = "tr"
+        self.voice = VOICES["tr"]
+        self.api_key: str | None = None
+        self.convo = Conversation(name=self.name, client=claude_client(None))
         self.listening = False           # hands-free: robot streams its mic
         self.ep = Endpointer()
         self.follow_until = 0.0
@@ -392,11 +464,7 @@ class Session:
             data = json.loads(msg)
             t = data.get("type")
             if t == "hello":
-                name = clean_name(data.get("name"))
-                if name != self.name:
-                    self.name = name
-                    self.convo = Conversation(name=name)     # new name, new conversation
-                log.info("robot says hello: %s (name %r)", data, self.name)
+                self.hello(data)
             elif t == "listen":
                 self.listening = bool(data.get("on"))
                 self.ep.reset()
@@ -420,6 +488,26 @@ class Session:
                 self.free = int(data.get("free", 0))
                 self.free_event.set()
 
+    def hello(self, data: dict):
+        """Robot settings: name, language, voice and (optionally) its own Claude API key."""
+        name = clean_name(data.get("name"))
+        lang = data.get("lang") if isinstance(data.get("lang"), str) and data["lang"] in SYSTEM_PROMPTS else "tr"
+        voice = str(data.get("voice") or "")
+        voice = voice if re.fullmatch(r"[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural", voice) else VOICES[lang]
+        key = clean_api_key(data.get("api_key"))
+        if (name, lang, key) != (self.name, self.lang, self.api_key):
+            self.convo = Conversation(name=name, lang=lang, client=claude_client(key))   # fresh conversation
+        self.name, self.lang, self.voice, self.api_key = name, lang, voice, key
+        # never log the key itself
+        log.info("robot says hello: fw %s, name %r, lang %s, voice %s, Claude key: %s", data.get("fw"), name, lang,
+                 voice, "robot's own" if key else ("missing" if REQUIRE_ROBOT_KEY else "server's"))
+
+    def say(self, key: str) -> str:
+        return PHRASES[self.lang][key]
+
+    def tts(self, text: str) -> asyncio.Task:
+        return asyncio.create_task(_tts_one(text, self.voice))
+
     def cancel_turn(self):
         if self.turn and not self.turn.done():
             self.turn.cancel()
@@ -428,7 +516,7 @@ class Session:
         """Early check on the first words: tell the robot right away whether it is being addressed."""
         try:
             t0 = time.monotonic()
-            text = await asyncio.to_thread(transcribe, pcm, f"{self.name}.")
+            text = await asyncio.to_thread(transcribe, pcm, f"{self.name}.", self.lang)
             if self.early is not None or not self.listening:
                 return
             if has_wake_word(text, self.name):
@@ -447,7 +535,7 @@ class Session:
         """One utterance from the always-on mic: answer only if addressed."""
         t0 = time.monotonic()
         try:
-            text = await asyncio.to_thread(transcribe, pcm, f"{self.name}.")
+            text = await asyncio.to_thread(transcribe, pcm, f"{self.name}.", self.lang)
             follow = t0 < self.follow_until
             addressed = bool(text) and (has_wake_word(text, self.name) or follow or self.early is True)
             log.info("heard %.1fs STT %.2fs %s: %r", len(pcm) / 2 / RATE, time.monotonic() - t0,
@@ -459,7 +547,7 @@ class Session:
             await self.send(type="thinking")
             if has_wake_word(text, self.name) and len(_norm(text).split()) <= 2:   # just the name: "Efendim?"
                 await self.send(type="emotion", emotion="happy", hold_ms=2000)
-                self.turn = asyncio.create_task(self.speak_sentences(self._single("Efendim?"), t0))
+                self.turn = asyncio.create_task(self.speak_sentences(self._single(self.say("yes")), t0))
             else:
                 self.turn = asyncio.create_task(self.run_turn(pcm, text=text, t0=t0))
         except websockets.ConnectionClosed:
@@ -474,11 +562,11 @@ class Session:
         try:
             if text is None:
                 log.info("audio received: %.1f s", len(pcm) / 2 / RATE)
-                text = await asyncio.to_thread(transcribe, pcm)
+                text = await asyncio.to_thread(transcribe, pcm, None, self.lang)
                 log.info("STT %.2fs: %r", time.monotonic() - t0, text)
             if not text:
                 await self.send(type="emotion", emotion="confused", hold_ms=2500)
-                await self.speak_sentences(self._single("Seni duyamadım, bir daha söyler misin?"), t0)
+                await self.speak_sentences(self._single(self.say("unheard")), t0)
                 return
             await self.send(type="transcript", text=text)
             parser = ReplyParser()
@@ -495,13 +583,13 @@ class Session:
                         if emo:
                             await self.send(type="emotion", emotion=emo)
                         for sen in sentences:   # start TTS right away, in parallel with Claude
-                            queue.put_nowait((sen, asyncio.create_task(_tts_one(sen))))
+                            queue.put_nowait((sen, self.tts(sen)))
                     for sen in parser.finish():
-                        queue.put_nowait((sen, asyncio.create_task(_tts_one(sen))))
+                        queue.put_nowait((sen, self.tts(sen)))
                     if self.convo.refused and not parser.text:
                         await self.send(type="emotion", emotion="confused", hold_ms=3000)
-                        line = "Bu konuda yardımcı olamıyorum, başka bir şey konuşalım mı?"
-                        queue.put_nowait((line, asyncio.create_task(_tts_one(line))))
+                        line = self.say("refused")
+                        queue.put_nowait((line, self.tts(line)))
                 finally:
                     queue.put_nowait(None)
 
@@ -516,31 +604,48 @@ class Session:
         except asyncio.CancelledError:
             log.info("turn cancelled")
             raise
+        except NoKeyError:
+            log.warning("robot has no Claude key and DESKBOT_REQUIRE_ROBOT_KEY=1")
+            await self.speak_error("no_key", t0)
         except anthropic.AuthenticationError:
-            log.error("Claude: authentication failed - run `ant auth login` or set ANTHROPIC_API_KEY")
-            await self.send(type="error", text="Claude anahtarı geçersiz.")
+            if self.api_key:
+                log.error("Claude: the robot's own API key was rejected")
+            else:
+                log.error("Claude: authentication failed - run `ant auth login` or set ANTHROPIC_API_KEY")
+            await self.speak_error("bad_key", t0)
+        except anthropic.PermissionDeniedError:
+            log.error("Claude: the key has no permission for model %s", MODEL)
+            await self.speak_error("bad_key", t0)
         except anthropic.RateLimitError:
             log.warning("Claude: rate limited")
-            await self.send(type="error", text="Çok hızlı soruyoruz, biraz bekleyelim.")
+            await self.send(type="error", text=self.say("rate"))
         except anthropic.APIConnectionError:
             log.warning("Claude: connection error")
-            await self.send(type="error", text="İnternete ulaşamıyorum.")
+            await self.send(type="error", text=self.say("net"))
         except anthropic.APIStatusError as e:
             log.error("Claude API error %s: %s", e.status_code, e.message)
-            await self.send(type="error", text="Claude'a ulaşırken bir sorun oldu.")
+            await self.send(type="error", text=self.say("api"))
         except websockets.ConnectionClosed:
             pass
         except Exception:
             log.exception("turn failed")
             try:
-                await self.send(type="error", text="Bir şeyler ters gitti.")
+                await self.send(type="error", text=self.say("other"))
             except websockets.ConnectionClosed:
                 pass
 
-    @staticmethod
-    def _single(line: str) -> asyncio.Queue:
+    async def speak_error(self, key: str, t0: float):
+        """Key problems are said out loud (and shown), so the owner knows to open the settings page."""
+        await self.send(type="emotion", emotion="confused", hold_ms=4000)
+        await self.send(type="error", text=self.say(key))
+        try:
+            await self.speak_sentences(self._single(self.say(key)), t0)
+        except Exception:
+            log.exception("could not speak the error")
+
+    def _single(self, line: str) -> asyncio.Queue:
         q: asyncio.Queue = asyncio.Queue()
-        q.put_nowait((line, asyncio.create_task(_tts_one(line))))
+        q.put_nowait((line, self.tts(line)))
         q.put_nowait(None)
         return q
 
@@ -653,7 +758,8 @@ async def main():
         log.warning("DESKBOT_TOKEN is not set: anyone who can reach port %d can use your Claude key", WS_PORT)
     async with websockets.serve(handler, BIND, WS_PORT, max_size=4 * 1024 * 1024,
                                 process_request=check_token, compression=None):
-        log.info("DeskBot server ready: ws://%s:%d  (model %s, voice %s)", local_ip(), WS_PORT, MODEL, VOICE)
+        log.info("DeskBot server ready: ws://%s:%d  (model %s, voices %s)", local_ip(), WS_PORT, MODEL,
+                 ", ".join(VOICES.values()))
         await asyncio.Future()
 
 
