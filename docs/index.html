@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Onest:wght@400;500&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/hero.webp">
+<link rel="preload" as="image" href="img/hero.webp?v=3">
 <style>
 :root{
   --bg:#f3f3f1; --card:#ffffff; --ink:#141414; --muted:#6c6c69; --line:#e2e2de;
@@ -209,7 +209,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
         </div>
       </div>
       <div class="hero__img rv" style="--d:.15s">
-        <img src="img/hero.webp" alt="DeskBot: gri kafalı, siyah gövdeli küçük robot; ekranında gülen bir yüz ve başında kulaklık" data-en-alt="DeskBot: a small robot with a grey head and black body, a smiling face on its screen and headphones on" width="1100" height="1100">
+        <img src="img/hero.webp?v=3" alt="DeskBot: gri kafalı, siyah gövdeli küçük robot; ekranında gülen bir yüz ve başında kulaklık" data-en-alt="DeskBot: a small robot with a grey head and black body, a smiling face on its screen and headphones on" width="1100" height="1100">
         <div class="hero__chip"><b aria-hidden="true"></b><span data-en="“Pixel, what’s the weather like?”">“Pamukçuk, bugün hava nasıl?”</span></div>
       </div>
     </div>
@@ -310,7 +310,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
   <section class="sec close">
     <div class="wrap">
-      <img class="rv" src="img/sit.webp" alt="Oturan bacaklarla DeskBot" data-en-alt="DeskBot with its sitting legs" loading="lazy">
+      <img class="rv" src="img/sit.webp?v=3" alt="Oturan bacaklarla DeskBot" data-en-alt="DeskBot with its sitting legs" loading="lazy">
       <h2 class="rv" data-en="Go on,&lt;br&gt;build your own.">Hadi, yap<br>kendi robotunu.</h2>
       <div class="row rv"><a class="btn" href="#nasil" data-en="Build one">Kendin yap</a><a class="btn btn--ghost" href="#parcalar" data-en="Parts list">Parça listesi</a></div>
     </div>
@@ -346,9 +346,9 @@ const say=$('#say');let sayWords=[];
 let shownOnce=false;
 function renderLists(){
  const cls=shownOnce?'rv is-in':'rv';const cur=document.querySelector('.tabs [aria-pressed="true"]')?.dataset.f||'all';
- $('#grid').innerHTML=PARTS.map((p,i)=>`<article class="part ${cls}${p.w?' part--wide':''}" data-k="${p.k}" style="--d:${(i%4)*.06}s"${cur==='all'||cur===p.k?'':' hidden'}><figure><img src="img/part_${p.img}.webp" alt="${esc(t(p.n))}" loading="lazy"></figure><h3>${esc(t(p.n))}</h3><p>${esc(t(p.d))}</p><div class="tag">${p.t.map(x=>`<span>${esc(t(x))}</span>`).join('')}</div></article>`).join('');
- $('#track').innerHTML=FACES.map(([f,tr,en])=>{const n=L==='en'?en:tr;return `<figure class="face" style="margin:0"><div class="scr"><img src="img/scr/${f}.png" alt="${esc(L==='en'?n+' face':n+' yüz ifadesi')}" loading="lazy"></div><span>${esc(n)}</span></figure>`}).join('');
- $('#rail').innerHTML=ACC.map(([f,tr,en],i)=>{const n=L==='en'?en:tr;return `<div class="card ${cls}" style="--d:${i*.06}s"><img src="img/${f}.webp" alt="${esc(L==='en'?'DeskBot wearing a '+n.toLowerCase():n+' takılı DeskBot')}" loading="lazy"><b>${esc(n)}</b><span>${L==='en'?'Fits the pin on top':'Tepedeki pime takılır'}</span></div>`}).join('');
+ $('#grid').innerHTML=PARTS.map((p,i)=>`<article class="part ${cls}${p.w?' part--wide':''}" data-k="${p.k}" style="--d:${(i%4)*.06}s"${cur==='all'||cur===p.k?'':' hidden'}><figure><img src="img/part_${p.img}.webp?v=3" alt="${esc(t(p.n))}" loading="lazy"></figure><h3>${esc(t(p.n))}</h3><p>${esc(t(p.d))}</p><div class="tag">${p.t.map(x=>`<span>${esc(t(x))}</span>`).join('')}</div></article>`).join('');
+ $('#track').innerHTML=FACES.map(([f,tr,en])=>{const n=L==='en'?en:tr;return `<figure class="face" style="margin:0"><div class="scr"><img src="img/scr/${f}.png?v=3" alt="${esc(L==='en'?n+' face':n+' yüz ifadesi')}" loading="lazy"></div><span>${esc(n)}</span></figure>`}).join('');
+ $('#rail').innerHTML=ACC.map(([f,tr,en],i)=>{const n=L==='en'?en:tr;return `<div class="card ${cls}" style="--d:${i*.06}s"><img src="img/${f}.webp?v=3" alt="${esc(L==='en'?'DeskBot wearing a '+n.toLowerCase():n+' takılı DeskBot')}" loading="lazy"><b>${esc(n)}</b><span>${L==='en'?'Fits the pin on top':'Tepedeki pime takılır'}</span></div>`}).join('');
  const [nm,rest]=SAY[L];say.setAttribute('aria-label',nm+' '+rest);
  say.innerHTML='“<span class="nm" aria-hidden="true">'+esc(nm)+'</span> '+rest.split(' ').map(w=>'<span aria-hidden="true">'+esc(w)+'</span>').join(' ').replace(/<\/span>$/,'”</span>');
  sayWords=[...say.querySelectorAll('span')];
@@ -381,7 +381,7 @@ document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 
 // ---- image sequence (the robot assembling)
 const N=64,cv=$('#seq'),cx=cv.getContext('2d'),frames=new Array(N);let shown=-1,want=0;
-function load(i){if(frames[i])return frames[i];const im=new Image();im.decoding='async';im.src=`img/seq/f${String(i).padStart(3,'0')}.webp`;im.onload=()=>{if(i===want||shown<0)draw()};return frames[i]=im}
+function load(i){if(frames[i])return frames[i];const im=new Image();im.decoding='async';im.src=`img/seq/f${String(i).padStart(3,'0')}.webp?v=3`;im.onload=()=>{if(i===want||shown<0)draw()};return frames[i]=im}
 function draw(){let i=want;while(i>=0&&!(frames[i]&&frames[i].complete&&frames[i].naturalWidth))i--;if(i<0||i===shown)return;shown=i;cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(frames[i],0,0,cv.width,cv.height)}
 load(0);
 const seqIO=new IntersectionObserver(es=>{if(es[0].isIntersecting){for(let i=0;i<N;i+=4)load(i);for(let i=0;i<N;i++)load(i);seqIO.disconnect()}},{rootMargin:'100% 0px'});

@@ -40,13 +40,14 @@ async def main():
     ap.add_argument("--out", default="cevap.wav")
     ap.add_argument("--token", default="", help="DESKBOT_TOKEN of the server")
     ap.add_argument("--name", default="DeskBot", help="robot name sent in hello (the wake word)")
+    ap.add_argument("--lang", default="tr", help="tr | en")
     ap.add_argument("--handsfree", action="store_true", help="stream like HANDS_FREE: noise, speech, noise")
     a = ap.parse_args()
 
     pcm = wav_pcm(a.wav) if a.wav else await question_pcm(a.text)
     headers = {"Authorization": f"Bearer {a.token}"} if a.token else None
     async with websockets.connect(a.url, additional_headers=headers, max_size=None) as ws:
-        await ws.send(json.dumps({"type": "hello", "device": "test_robot", "name": a.name}))
+        await ws.send(json.dumps({"type": "hello", "device": "test_robot", "name": a.name, "lang": a.lang}))
         if a.handsfree:
             import numpy as np
             hiss = (np.random.default_rng(0).normal(0, 40, RATE * 2)).astype(np.int16).tobytes()
