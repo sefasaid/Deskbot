@@ -1,0 +1,15 @@
+# local, not part of the project
+_local/
+.DS_Store
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.env
+*.wav
+
+# simulator build output
+firmware/sim/build/
+firmware/sim/out/
+firmware/sim/deskbot_sim

@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DeskBot: masanda Claude ile konuşan küçük robot</title>
+<meta name="description" content="3D yazıcıda basılan gövde, ekranlı ESP32-S3 kart ve altı hazır modül. Adını söylersin, Türkçe cevap verir.">
+<meta name="theme-color" content="#f3f3f1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Onest:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/hero.webp">
+<style>
+:root{
+  --bg:#f3f3f1; --card:#ffffff; --ink:#141414; --muted:#6c6c69; --line:#e2e2de;
+  --accent:#ff5b25; --screen:#3fd2ff;
+  --display:"Bricolage Grotesque",system-ui,sans-serif; --text:"Onest",system-ui,sans-serif;
+  --gut:clamp(20px,5vw,72px); --max:1240px; --r:28px;
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box} html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,canvas{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:var(--display);font-weight:650;letter-spacing:-.035em;line-height:.98;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+.wrap{width:min(100% - 2*var(--gut),var(--max));margin-inline:auto}
+.muted{color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:20;transition:background .3s,box-shadow .3s}
+.nav.is-solid{background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:650 21px/1 var(--display);letter-spacing:-.03em}
+.logo i{width:26px;height:20px;border-radius:6px;background:var(--ink);position:relative}
+.logo i::before,.logo i::after{content:"";position:absolute;top:6px;width:4px;height:7px;border-radius:3px;background:var(--screen)}
+.logo i::before{left:7px}.logo i::after{right:7px}
+.nav ul{display:flex;gap:24px;margin:0 0 0 auto;padding:0;list-style:none;font-size:15px;font-weight:500}
+.nav ul a{opacity:.72;transition:opacity .2s}.nav ul a:hover{opacity:1}
+.lang{display:flex;padding:3px;border-radius:999px;background:#e6e6e2}
+.lang button{border:0;background:none;font:500 13px/1 var(--text);padding:8px 10px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:var(--card);color:var(--ink)}
+@media (max-width:820px){.lang{margin-left:auto}.nav .btn{margin-left:0}}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 24px;border-radius:999px;background:var(--ink);color:#fff;font:500 16px/1 var(--text);transition:transform .25s var(--ease),background .25s}
+.btn:hover{transform:translateY(-2px)}
+.btn--ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 22%,transparent)}
+.btn svg{width:14px;height:14px}
+.nav .btn{height:40px;padding:0 18px;font-size:15px}
+@media (max-width:820px){.nav ul{display:none}.nav .btn{margin-left:auto}}
+
+/* hero */
+.hero{min-height:100svh;padding:120px 0 40px;display:grid;align-items:center;position:relative}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:40px}
+.hero h1{font-size:clamp(52px,8.2vw,124px)}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{margin-top:28px;font-size:clamp(18px,1.4vw,21px);max-width:34ch;color:#3d3d3b}
+.hero .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:36px}
+.hero__img{position:relative}
+.hero__img img{width:100%;height:auto;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.hero__chip{position:absolute;left:4%;bottom:14%;display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:16px;background:var(--card);box-shadow:0 18px 40px -22px rgba(0,0,0,.35);font-size:14px;font-weight:500}
+.hero__chip b{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2fbf5b;box-shadow:0 0 0 4px #2fbf5b33}
+.scroll-hint{position:absolute;left:50%;bottom:22px;translate:-50% 0;font-size:13px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:8px}
+.scroll-hint span{width:1.5px;height:34px;background:linear-gradient(var(--ink),transparent);animation:hint 1.8s var(--ease) infinite;transform-origin:top}
+@keyframes hint{0%{transform:scaleY(0)}60%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;text-align:left}.hero{padding-top:100px}.hero__img{max-width:520px;margin:0 auto}.scroll-hint{display:none}}
+
+/* section basics */
+.sec{padding:clamp(96px,14vw,180px) 0}
+.kicker{display:inline-flex;align-items:center;gap:8px;font:500 14px/1 var(--text);color:var(--muted);margin-bottom:22px}
+.kicker::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.sec h2{font-size:clamp(40px,5.6vw,84px)}
+.lead{margin-top:22px;font-size:clamp(18px,1.4vw,21px);max-width:44ch;color:#3d3d3b}
+
+/* pinned assembly */
+.build{height:420vh;position:relative}
+.build__stick{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;gap:40px;width:min(100% - 2*var(--gut),var(--max));margin-inline:auto}
+.build canvas{width:100%;aspect-ratio:1;height:auto;max-height:86svh;object-fit:contain;justify-self:center}
+.steps{position:relative;min-height:300px}
+.step{position:absolute;inset:0 0 auto 0;opacity:0;transform:translateY(24px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.step.is-on{opacity:1;transform:none}
+.step .n{font:600 15px/1 var(--display);color:var(--accent);margin-bottom:16px;display:block}
+.step h2{font-size:clamp(36px,4.4vw,64px)}
+.step p{margin-top:18px;font-size:18px;color:#3d3d3b;max-width:34ch}
+.bar{position:absolute;left:0;bottom:-48px;width:160px;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+@media (max-width:900px){.build{height:360vh}.build__stick{grid-template-columns:1fr;grid-template-rows:auto 1fr;align-content:center;gap:0;padding-top:70px}.steps{order:2;min-height:190px}.build canvas{max-height:52svh}.bar{bottom:-24px}}
+
+/* parts */
+.parts .head{display:flex;justify-content:space-between;align-items:end;gap:40px;flex-wrap:wrap;margin-bottom:64px}
+.tabs{display:flex;gap:6px;padding:5px;border-radius:999px;background:#e8e8e5}
+.tabs button{border:0;background:none;font:500 15px/1 var(--text);padding:12px 20px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.tabs button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px -4px rgba(0,0,0,.25)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.part{background:var(--card);border-radius:var(--r);padding:20px 22px 24px;display:flex;flex-direction:column;transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+.part:hover{transform:translateY(-6px);box-shadow:0 30px 50px -36px rgba(0,0,0,.4)}
+.part figure{margin:0 0 18px;aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(70% 60% at 50% 55%,#f6f6f4,transparent)}
+.part figure img{max-height:88%;width:auto;max-width:88%;object-fit:contain;transition:transform .6s var(--ease)}
+.part:hover figure img{transform:scale(1.05) rotate(-2deg)}
+.part h3{font-size:22px;letter-spacing:-.02em;line-height:1.15}
+.part p{margin-top:6px;font-size:15px;color:var(--muted)}
+.part .tag{margin-top:auto;padding-top:16px;font-size:13px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.part .tag span{padding:6px 10px;border-radius:999px;background:var(--bg)}
+.part--wide{grid-column:span 2}
+.part--wide figure{aspect-ratio:2/1}
+.part[hidden]{display:none}
+@media (max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.grid{gap:10px}.part{padding:14px 14px 18px;border-radius:20px}.part h3{font-size:18px}.part p{font-size:14px}.part--wide{grid-column:span 2}}
+
+/* faces: horizontal track pinned */
+.faces{height:300vh;position:relative;background:var(--ink);color:#fff}
+.faces__stick{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:56px}
+.faces .kicker{color:#a5a5a2}
+.faces h2{color:#fff;font-size:clamp(40px,5.6vw,84px)}
+.track{display:flex;gap:22px;padding-left:var(--gut);will-change:transform}
+.face{flex:none;width:clamp(240px,26vw,380px)}
+.face .scr{background:#8f949a;border-radius:20px;padding:14px;box-shadow:inset 0 -4px 0 #6f747a,inset 0 2px 0 #b9bec4}
+.face img{width:100%;aspect-ratio:320/172;border-radius:8px;border:5px solid #0b0b0b;background:#000;image-rendering:pixelated}
+.face span{display:block;margin-top:14px;font-size:15px;color:#b9b9b6}
+
+/* name */
+.name{text-align:center}
+.name .say{font:600 clamp(34px,5.4vw,82px)/1.02 var(--display);letter-spacing:-.04em;max-width:16ch;margin:0 auto}
+.name .say span{display:inline-block;opacity:.12;transition:opacity .35s}
+.name .say span.is-lit{opacity:1}
+.name .say .nm{color:var(--accent)}
+.name .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:80px;text-align:left}
+.name .three div{background:var(--card);border-radius:var(--r);padding:28px}
+.name .three b{display:block;font:600 22px/1.15 var(--display);letter-spacing:-.02em;margin-bottom:8px}
+.name .three p{color:var(--muted);font-size:16px}
+@media (max-width:820px){.name .three{grid-template-columns:1fr}}
+
+/* accessories */
+.acc .rail{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(220px,24vw,300px);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px var(--gut) 24px;margin-top:56px;scrollbar-width:none}
+.acc .rail::-webkit-scrollbar{display:none}
+.acc .card{scroll-snap-align:start;background:var(--card);border-radius:var(--r);padding:18px 18px 22px;transition:transform .4s var(--ease)}
+.acc .card:hover{transform:translateY(-6px)}
+.acc .card img{aspect-ratio:1;object-fit:contain;width:100%}
+.acc .card b{display:block;margin-top:8px;font:600 20px/1.2 var(--display);letter-spacing:-.02em}
+.acc .card span{font-size:14px;color:var(--muted)}
+
+/* how */
+.how ol{list-style:none;padding:0;margin:64px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;counter-reset:s}
+.how li{border-top:2px solid var(--ink);padding-top:22px;counter-increment:s}
+.how li::before{content:counter(s,decimal-leading-zero);display:block;font:600 15px/1 var(--display);color:var(--accent);margin-bottom:30px}
+.how li b{display:block;font:600 24px/1.15 var(--display);letter-spacing:-.02em;margin-bottom:10px}
+.how li p{color:var(--muted);font-size:16px}
+@media (max-width:900px){.how ol{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:44px}}
+@media (max-width:520px){.how ol{grid-template-columns:1fr}}
+
+/* specs + faq */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7vw,120px)}
+.specs{margin:40px 0 0;padding:0;list-style:none}
+.specs li{display:flex;justify-content:space-between;gap:24px;padding:16px 0;border-bottom:1px solid var(--line);font-size:16px}
+.specs li span:first-child{color:var(--muted)}
+.specs li span:last-child{text-align:right}
+details{border-bottom:1px solid var(--line)}
+details summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:20px;padding:22px 0;font:600 20px/1.25 var(--display);letter-spacing:-.015em}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";font-weight:400;font-size:26px;line-height:.9;transition:transform .3s var(--ease)}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 0 22px;color:#3d3d3b;max-width:52ch}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+
+/* close */
+.close{text-align:center;padding-bottom:60px}
+.close img{width:min(420px,70vw);margin:0 auto 24px}
+.close h2{font-size:clamp(44px,7vw,108px)}
+.close .row{display:flex;justify-content:center;gap:12px;margin-top:36px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
+.rv.is-in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .rv{opacity:1;transform:none;transition:none}.hero__img img{animation:none}.scroll-hint span{animation:none}
+  .step{transition:none}
+}
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top"><i aria-hidden="true"></i>DeskBot</a>
+    <ul>
+      <li><a href="#montaj" data-en="Build">Montaj</a></li>
+      <li><a href="#parcalar" data-en="Parts">Parçalar</a></li>
+      <li><a href="#yuzler" data-en="Faces">Yüzler</a></li>
+      <li><a href="#nasil" data-en="How to">Nasıl yapılır</a></li>
+    </ul>
+    <div class="lang" role="group" aria-label="Dil / Language"><button type="button" data-lang="tr">TR</button><button type="button" data-lang="en">EN</button></div>
+    <a class="btn" href="#nasil" data-en="Build one">Kendin yap</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1 class="rv" data-en="A little robot that &lt;em&gt;talks&lt;/em&gt; on your desk.">Masanda <em>konuşan</em> küçük bir robot.</h1>
+        <p class="rv" style="--d:.1s" data-en="Say its name and it answers. Print the body on your 3D printer, drop in six off-the-shelf modules. Open source.">Adını söylersin, Türkçe cevap verir. Gövdesini 3D yazıcında basarsın, içine altı hazır modül takarsın.</p>
+        <div class="row rv" style="--d:.2s">
+          <a class="btn" href="#nasil"><span data-en="Build one">Kendin yap</span> <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a>
+          <a class="btn btn--ghost" href="#montaj" data-en="Look inside">İçine bak</a>
+        </div>
+      </div>
+      <div class="hero__img rv" style="--d:.15s">
+        <img src="img/hero.webp" alt="DeskBot: gri kafalı, siyah gövdeli küçük robot; ekranında gülen bir yüz ve başında kulaklık" data-en-alt="DeskBot: a small robot with a grey head and black body, a smiling face on its screen and headphones on" width="1100" height="1100">
+        <div class="hero__chip"><b aria-hidden="true"></b><span data-en="“Pixel, what’s the weather like?”">“Pamukçuk, bugün hava nasıl?”</span></div>
+      </div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"><em data-en="Scroll" style="font-style:normal">Kaydır</em><span></span></div>
+  </section>
+
+  <section class="build" id="montaj" aria-label="Montaj" data-en-aria="Build">
+    <div class="build__stick">
+      <div class="steps" id="steps">
+        <div class="step is-on"><span class="n">01</span><h2 data-en="First, the parts.">Önce parçalar.</h2><p data-en="A printed body, a board with a screen, a speaker, a battery, a charger, a microphone, an amp and a switch.">Basılmış gövde, ekranlı kart, hoparlör, pil, şarj modülü, mikrofon, amfi ve bir anahtar.</p></div>
+        <div class="step"><span class="n">02</span><h2 data-en="Electronics in the body.">Elektronik gövdeye.</h2><p data-en="Battery, charger, amp and mic sit in the lower body. Soldering only at the wire ends.">Pil, şarj, amfi ve mikrofon alt gövdeye yerleşir. Lehim yalnızca kablo uçlarında.</p></div>
+        <div class="step"><span class="n">03</span><h2 data-en="Screen in the head.">Ekran kafaya.</h2><p data-en="The board fills the front window, the speaker sits behind the back grille. Two M3 screws close the head.">Kart ön pencereye, hoparlör arka ızgaraya oturur. Kafa iki M3 vidayla kapanır.</p></div>
+        <div class="step"><span class="n">04</span><h2 data-en="And headphones.">Ve kulaklık.</h2><p data-en="They pin onto the sides. Or swap them for a hat, a crown or cat ears.">Pimle yanlara takılır. İstersen yerine şapka, taç ya da kedi kulağı.</p></div>
+        <div class="bar" aria-hidden="true"><i id="barfill"></i></div>
+      </div>
+      <canvas id="seq" width="900" height="900" role="img" aria-label="Robotun parçaları kaydırdıkça bir araya geliyor" data-en-aria="The robot’s parts come together as you scroll"></canvas>
+    </div>
+  </section>
+
+  <section class="sec parts" id="parcalar">
+    <div class="wrap">
+      <div class="head">
+        <div><span class="kicker rv" data-en="What’s inside">Kutuda ne var</span><h2 class="rv" data-en="Every part,&lt;br&gt;one by one.">Her parça,<br>tek tek.</h2></div>
+        <div class="tabs rv" role="group" aria-label="Parça türü" data-en-aria="Part type">
+          <button type="button" data-f="all" aria-pressed="true" data-en="All">Hepsi</button>
+          <button type="button" data-f="el" aria-pressed="false" data-en="Electronics">Elektronik</button>
+          <button type="button" data-f="pla" aria-pressed="false" data-en="Printed">Baskı</button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="faces" id="yuzler" aria-label="Yüz ifadeleri" data-en-aria="Facial expressions">
+    <div class="faces__stick">
+      <div class="wrap"><span class="kicker" data-en="Screen">Ekran</span><h2 data-en="A face for&lt;br&gt;every answer.">Her cevaba<br>bir yüz.</h2></div>
+      <div class="track" id="track"></div>
+    </div>
+  </section>
+
+  <section class="sec name">
+    <div class="wrap">
+      <span class="kicker rv" data-en="You name it">Adını sen koy</span>
+      <p class="say" id="say" aria-label="Pamukçuk, bana kısa bir fıkra anlat.">“<span class="nm">Pamukçuk,</span> bana kısa bir fıkra anlat.”</p>
+      <div class="three">
+        <div class="rv"><b data-en="It hears its name">Adını duyar</b><p data-en="It recognises its name while you are still talking, and its light turns green.">Sen daha konuşurken adını tanır, ışığı yeşile döner.</p></div>
+        <div class="rv" style="--d:.1s"><b data-en="Keep talking">Sohbete devam</b><p data-en="For 8 seconds after a reply you can carry on without saying its name.">Cevaptan sonraki 8 saniye adını söylemeden konuşmaya devam edersin.</p></div>
+        <div class="rv" style="--d:.2s"><b data-en="Answers in 2–3 seconds">2–3 saniyede cevap</b><p data-en="Your voice is transcribed on the server, Claude replies, and it speaks back. Turkish out of the box.">Ses sunucuda yazıya dökülür, Claude cevaplar, Türkçe sesle geri gelir.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec acc" id="aksesuar">
+    <div class="wrap"><span class="kicker rv" data-en="Accessories">Aksesuarlar</span><h2 class="rv" data-en="What will it&lt;br&gt;wear today?">Bugün ne<br>giysin?</h2><p class="lead rv" data-en="Fifteen accessories, all on one pin at the top of the head. Printed without supports.">On beş aksesuar, hepsi kafanın tepesindeki pime takılır. Desteksiz basılır.</p></div>
+    <div class="rail" id="rail"></div>
+  </section>
+
+  <section class="sec how" id="nasil">
+    <div class="wrap">
+      <span class="kicker rv" data-en="How to build it">Nasıl yapılır</span>
+      <h2 class="rv" data-en="Your print.&lt;br&gt;Your robot.">Senin baskın.<br>Senin robotun.</h2>
+      <ol>
+        <li class="rv"><b data-en="Print">Bas</b><p data-en="PLA, 0.16 mm layers, no supports. Grey head, black body and legs; a few hours in total.">PLA, 0,16 mm katman, desteksiz. Gri kafa, siyah gövde ve bacaklar; toplam birkaç saat.</p></li>
+        <li class="rv" style="--d:.08s"><b data-en="Get the parts">Parçaları al</b><p data-en="Waveshare ESP32-S3-LCD-1.47B, INMP441, MAX98357A, a 28 mm speaker, a LiPo, a TP4056 and a switch.">Waveshare ESP32-S3-LCD-1.47B, INMP441, MAX98357A, 28 mm hoparlör, LiPo, TP4056 ve anahtar.</p></li>
+        <li class="rv" style="--d:.16s"><b data-en="Flash it">Yazılımı yükle</b><p data-en="Program the board once over USB. Enter your Wi-Fi and the robot’s name on its setup page.">Kartı USB ile bir kez programla. Kurulum sayfasında Wi-Fi'yi ve robotun adını gir.</p></li>
+        <li class="rv" style="--d:.24s"><b data-en="Assemble">Birleştir</b><p data-en="Wire the modules, place them in the body, close the head with two M3 screws.">Modülleri kablola, gövdeye yerleştir, kafayı iki M3 vidayla kapat.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" style="padding-top:0">
+    <div class="wrap two">
+      <div>
+        <span class="kicker rv" data-en="Specs">Ölçüler</span><h2 class="rv" data-en="Fits in&lt;br&gt;your palm.">Avucuna<br>sığar.</h2>
+        <ul class="specs rv">
+          <li><span data-en="Size">Boyut</span><span data-en="64 × 44 × 79.5 mm">64 × 44 × 79,5 mm</span></li>
+          <li><span data-en="Board">Kart</span><span data-en="ESP32-S3, 1.47″ screen, 8 MB PSRAM">ESP32-S3, 1,47″ ekran, 8 MB PSRAM</span></li>
+          <li><span data-en="Audio">Ses</span><span data-en="INMP441 mic, MAX98357A amp">INMP441 mikrofon, MAX98357A amfi</span></li>
+          <li><span data-en="Speaker">Hoparlör</span><span data-en="28 mm, 8 Ω">28 mm, 8 Ω</span></li>
+          <li><span data-en="Power">Güç</span><span data-en="3.7 V LiPo, USB-C charging">3,7 V LiPo, USB-C şarj</span></li>
+          <li><span data-en="Print">Baskı</span><span data-en="PLA, no supports">PLA, desteksiz</span></li>
+          <li><span data-en="Server">Sunucu</span><span data-en="Oracle Cloud free ARM, or a Mac">Oracle Cloud ücretsiz ARM ya da Mac</span></li>
+        </ul>
+      </div>
+      <div>
+        <span class="kicker rv" data-en="FAQ">Sorular</span><h2 class="rv" data-en="Good&lt;br&gt;questions.">Merak<br>edilenler.</h2>
+        <div class="rv" style="margin-top:28px">
+          <details><summary data-en="Has it run on a real board?">Gerçek kartta denendi mi?</summary><p data-en="Not yet. The firmware compiles cleanly and the server has been tested end to end over the internet; screen and audio tuning come when the board arrives.">Henüz değil. Yazılım hatasız derleniyor ve sunucu internet üzerinden uçtan uca denendi; ekran ve ses ayarı kart gelince yapılacak.</p></details>
+          <details><summary data-en="Is it always listening?">Sürekli dinliyor mu?</summary><p data-en="Yes, when idle the audio streams to your server. The server keeps no recordings; it only transcribes and looks for the robot’s name.">Evet, boştayken ses sunucuya gider. Sunucu sesi kaydetmez, yalnızca yazıya döküp robotun adını arar.</p></details>
+          <details><summary data-en="Does the server cost money?">Sunucu için para ödenir mi?</summary><p data-en="It runs on Oracle’s free ARM machine, or on your Mac. You need your own Claude API key.">Sunucu Oracle'ın ücretsiz ARM makinesinde çalışıyor. Claude için kendi API anahtarın gerekir.</p></details>
+          <details><summary data-en="Can I change its name?">Adını değiştirebilir miyim?</summary><p data-en="Yes, on the setup page. A name of two or more syllables that rarely comes up in conversation works best.">Evet, kurulum sayfasından. Günlük konuşmada geçmeyen, en az iki heceli bir ad en iyi sonucu verir.</p></details>
+          <details><summary data-en="Which language does it speak?">Hangi dilde konuşuyor?</summary><p data-en="It speaks Turkish out of the box: speech recognition, the prompt and the voice are set to Turkish on the server. Other languages need those three settings changed.">Türkçe: ses tanıma, Claude talimatı ve ses sunucuda Türkçeye ayarlı. Başka bir dil için bu üç ayar değişir.</p></details>
+          <details><summary data-en="Are these photos?">Görseller fotoğraf mı?</summary><p data-en="No, they are renders of the robot’s own 3D model. They will be replaced with photos of printed parts.">Hayır, robotun kendi 3D modelinden alınmış render'lar. Basılmış parçaların fotoğrafları geldiğinde değiştirilecek.</p></details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec close">
+    <div class="wrap">
+      <img class="rv" src="img/sit.webp" alt="Oturan bacaklarla DeskBot" data-en-alt="DeskBot with its sitting legs" loading="lazy">
+      <h2 class="rv" data-en="Go on,&lt;br&gt;build your own.">Hadi, yap<br>kendi robotunu.</h2>
+      <div class="row rv"><a class="btn" href="#nasil" data-en="Build one">Kendin yap</a><a class="btn btn--ghost" href="#parcalar" data-en="Parts list">Parça listesi</a></div>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap"><span>© 2026 DeskBot</span><span data-en="Open source. Images are renders of the robot’s 3D model.">Açık kaynak. Görseller robotun 3D modelinden render.</span></div></footer>
+
+<script>
+(()=>{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---- content (Turkish / English)
+let L='tr';const t=v=>Array.isArray(v)?v[L==='en'?1:0]:v;
+const PARTS=[
+ {k:'el',img:'board',n:['Ekranlı ESP32-S3 kart','ESP32-S3 board with screen'],d:['1,47″ ekran, Wi-Fi, hareket sensörü. Robotun beyni ve yüzü.','1.47″ screen, Wi-Fi, motion sensor. The robot’s brain and face.'],t:[['Waveshare','Waveshare'],['1 adet','×1']],w:1},
+ {k:'el',img:'spk',n:['28 mm hoparlör','28 mm speaker'],d:['Kafanın arka ızgarasına oturur.','Sits behind the grille at the back of the head.'],t:['8 Ω, 1–2 W']},
+ {k:'el',img:'bat',n:['LiPo pil','LiPo battery'],d:['603040, yaklaşık 800 mAh.','603040, about 800 mAh.'],t:[['3,7 V','3.7 V']]},
+ {k:'el',img:'tp',n:['TP4056 şarj','TP4056 charger'],d:['Koruma devreli, USB-C girişli.','With protection and a USB-C port.'],t:['USB-C']},
+ {k:'el',img:'mic',n:['INMP441 mikrofon','INMP441 microphone'],d:['Önden dinler, I2S.','Listens from the front, I2S.'],t:['I2S']},
+ {k:'el',img:'amp',n:['MAX98357A amfi','MAX98357A amp'],d:['Hoparlörü sürer, I2S.','Drives the speaker, I2S.'],t:['3 W']},
+ {k:'el',img:'sw',n:['Sürgülü anahtar','Slide switch'],d:['SS-12D00, yandan açıp kapatır.','SS-12D00, on/off at the side.'],t:[['1 adet','×1']]},
+ {k:'pla',img:'shell',n:['Kafa kabuğu','Head shell'],d:['Ön ekran penceresi, arka hoparlör ızgarası.','Screen window at the front, speaker grille at the back.'],t:[['Gri PLA','Grey PLA']],w:1},
+ {k:'pla',img:'base',n:['Alt gövde','Lower body'],d:['Pil ve modüller içine yerleşir.','The battery and modules sit inside.'],t:[['Siyah PLA','Black PLA']]},
+ {k:'pla',img:'legs',n:['Bacaklar','Legs'],d:['Ayakkabılı, ikisi tek tablada.','With shoes, both on one plate.'],t:[['Siyah PLA','Black PLA']]},
+ {k:'pla',img:'phones',n:['Kulaklık','Headphones'],d:['İki kulaklık ve tepeden geçen bant.','Two cups and a band over the top.'],t:[['Siyah PLA','Black PLA']]},
+];
+const FACES=[['101_mutlu','Mutlu','Happy'],['102_kahkaha','Kahkaha','Laughing'],['106_asik','Aşık','In love'],['105_saskin','Şaşkın','Surprised'],['108_dusunuyor','Düşünüyor','Thinking'],['109_dinliyor','Dinliyor','Listening'],['103_uzgun','Üzgün','Sad'],['104_kizgin','Kızgın','Angry'],['110_kafasi_karisik','Kafası karışık','Confused'],['111_goz_kirpma','Göz kırpıyor','Winking'],['107_uykulu','Uykulu','Sleepy'],['100_normal','Normal','Neutral']];
+const ACC=[['acc03','Silindir şapka','Top hat'],['acc04','Kedi kulakları','Cat ears'],['acc07','Taç','Crown'],['acc09','Pervaneli şapka','Propeller cap'],['acc11','Parti şapkası','Party hat'],['acc12','Noel şapkası','Santa hat']];
+const SAY={tr:['Pamukçuk,','bana kısa bir fıkra anlat.'],en:['Pixel,','tell me a short joke.']};
+const say=$('#say');let sayWords=[];
+let shownOnce=false;
+function renderLists(){
+ const cls=shownOnce?'rv is-in':'rv';const cur=document.querySelector('.tabs [aria-pressed="true"]')?.dataset.f||'all';
+ $('#grid').innerHTML=PARTS.map((p,i)=>`<article class="part ${cls}${p.w?' part--wide':''}" data-k="${p.k}" style="--d:${(i%4)*.06}s"${cur==='all'||cur===p.k?'':' hidden'}><figure><img src="img/part_${p.img}.webp" alt="${esc(t(p.n))}" loading="lazy"></figure><h3>${esc(t(p.n))}</h3><p>${esc(t(p.d))}</p><div class="tag">${p.t.map(x=>`<span>${esc(t(x))}</span>`).join('')}</div></article>`).join('');
+ $('#track').innerHTML=FACES.map(([f,tr,en])=>{const n=L==='en'?en:tr;return `<figure class="face" style="margin:0"><div class="scr"><img src="img/scr/${f}.png" alt="${esc(L==='en'?n+' face':n+' yüz ifadesi')}" loading="lazy"></div><span>${esc(n)}</span></figure>`}).join('');
+ $('#rail').innerHTML=ACC.map(([f,tr,en],i)=>{const n=L==='en'?en:tr;return `<div class="card ${cls}" style="--d:${i*.06}s"><img src="img/${f}.webp" alt="${esc(L==='en'?'DeskBot wearing a '+n.toLowerCase():n+' takılı DeskBot')}" loading="lazy"><b>${esc(n)}</b><span>${L==='en'?'Fits the pin on top':'Tepedeki pime takılır'}</span></div>`}).join('');
+ const [nm,rest]=SAY[L];say.setAttribute('aria-label',nm+' '+rest);
+ say.innerHTML='“<span class="nm" aria-hidden="true">'+esc(nm)+'</span> '+rest.split(' ').map(w=>'<span aria-hidden="true">'+esc(w)+'</span>').join(' ').replace(/<\/span>$/,'”</span>');
+ sayWords=[...say.querySelectorAll('span')];
+ if(shownOnce)document.querySelectorAll('#grid .rv,#rail .rv').forEach(el=>el.classList.add('is-in'));
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ document.querySelectorAll('.part').forEach(c=>c.hidden=!(b.dataset.f==='all'||c.dataset.k===b.dataset.f))});
+// static text: data-en holds the English, the Turkish is kept from the page
+const STATIC=[...document.querySelectorAll('[data-en]')].map(el=>[el,el.innerHTML,el.dataset.en]);
+const ALT=[...document.querySelectorAll('[data-en-alt]')].map(el=>[el,el.alt,el.dataset.enAlt]);
+const ARIA=[...document.querySelectorAll('[data-en-aria]')].map(el=>[el,el.getAttribute('aria-label'),el.dataset.enAria]);
+const META={tr:[document.title,document.querySelector('meta[name=description]').content],en:['DeskBot: a little robot that talks on your desk','An open-source desk robot: a 3D-printed body, an ESP32-S3 board with a screen and six off-the-shelf modules. Say its name and it answers, powered by Claude.']};
+function setLang(l){L=l;const en=l==='en';document.documentElement.lang=l;
+ STATIC.forEach(([el,tr,e])=>el.innerHTML=en?e:tr);ALT.forEach(([el,tr,e])=>el.alt=en?e:tr);ARIA.forEach(([el,tr,e])=>el.setAttribute('aria-label',en?e:tr));
+ document.title=META[l][0];document.querySelector('meta[name=description]').content=META[l][1];
+ document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+ renderLists();try{localStorage.setItem('deskbot-lang',l)}catch(e){}
+ if(shownOnce)onScroll();
+}
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setLang(b.dataset.lang)});
+let saved=null;try{saved=localStorage.getItem('deskbot-lang')}catch(e){}
+const q=new URLSearchParams(location.search).get('lang');
+setLang(q==='tr'||q==='en'?q:saved||((navigator.language||'').toLowerCase().startsWith('tr')?'tr':'en'));
+shownOnce=true;
+
+// ---- reveal on enter
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+// ---- image sequence (the robot assembling)
+const N=64,cv=$('#seq'),cx=cv.getContext('2d'),frames=new Array(N);let shown=-1,want=0;
+function load(i){if(frames[i])return frames[i];const im=new Image();im.decoding='async';im.src=`img/seq/f${String(i).padStart(3,'0')}.webp`;im.onload=()=>{if(i===want||shown<0)draw()};return frames[i]=im}
+function draw(){let i=want;while(i>=0&&!(frames[i]&&frames[i].complete&&frames[i].naturalWidth))i--;if(i<0||i===shown)return;shown=i;cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(frames[i],0,0,cv.width,cv.height)}
+load(0);
+const seqIO=new IntersectionObserver(es=>{if(es[0].isIntersecting){for(let i=0;i<N;i+=4)load(i);for(let i=0;i<N;i++)load(i);seqIO.disconnect()}},{rootMargin:'100% 0px'});
+seqIO.observe($('#montaj'));
+const steps=[...document.querySelectorAll('.step')];
+
+// ---- scroll loop
+const nav=$('#nav'),build=$('#montaj'),faces=$('#yuzler'),track=$('#track'),bar=$('#barfill');
+const prog=el=>{const r=el.getBoundingClientRect();return Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)))};
+let ticking=false;
+function onScroll(){ticking=false;
+ nav.classList.toggle('is-solid',scrollY>20);
+ const p=prog(build);
+ want=RM?N-1:Math.min(N-1,Math.round(p*1.15*(N-1)));draw();
+ const s=Math.min(3,Math.floor(p*4.2));steps.forEach((el,i)=>el.classList.toggle('is-on',i===s));bar.style.transform=`scaleX(${p})`;
+ const q=prog(faces);const max=track.scrollWidth-innerWidth+40;track.style.transform=`translateX(${-q*Math.max(0,max)}px)`;
+ const r=say.getBoundingClientRect();const k=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(innerHeight*.55)));
+ const lit=RM?sayWords.length:Math.round(k*sayWords.length);sayWords.forEach((w,i)=>w.classList.toggle('is-lit',i<lit));
+}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+addEventListener('resize',onScroll);onScroll();
+})();
+</script>
+</body>
+</html>
