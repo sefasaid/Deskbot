@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeskBot giydir · Dress up DeskBot</title>
+<meta name="description" content="DeskBot'u giydir: bacak, kulaklık ve şapka seç, basılacak dosyaları gör.">
+<link rel="icon" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=Onest:wght@400;500&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<style>
+:root{--bg:#f3f3f1;--card:#fff;--ink:#141414;--muted:#6c6c69;--line:#e2e2de;--accent:#ff5b25;--display:"Bricolage Grotesque",system-ui,sans-serif;--text:"Onest",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--text)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{position:fixed;inset:0 0 auto 0;z-index:5;display:flex;align-items:center;gap:18px;padding:16px clamp(16px,3vw,36px)}
+.top a.back{font-weight:500;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:10px}
+.top a.back i{width:22px;height:16px;border-radius:5px;background:var(--ink);position:relative}
+.top a.back i::before,.top a.back i::after{content:"";position:absolute;top:5px;width:4px;height:4px;border-radius:50%;background:#e4f1ff}
+.top a.back i::before{left:5px}.top a.back i::after{right:5px}
+.top .sp{flex:1}
+.top .links a{color:var(--muted);text-decoration:none;font-size:15px;margin-left:18px}
+.top .links a:hover{color:var(--ink)}
+.lang{display:flex;background:#e8e8e4;border-radius:99px;padding:3px}
+.lang button{border:0;background:none;border-radius:99px;padding:5px 11px;font-size:13px;cursor:pointer;color:var(--muted)}
+.lang button[aria-pressed=true]{background:#fff;color:var(--ink)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 420px;min-height:100vh}
+.stage{position:sticky;top:0;height:100vh;cursor:grab;touch-action:pan-y}
+.stage:active{cursor:grabbing}
+.stage canvas{width:100%;height:100%;display:block}
+.hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:14px;color:var(--muted);background:rgba(255,255,255,.7);padding:6px 14px;border-radius:99px;pointer-events:none}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:15px;transition:opacity .4s}
+.load.done{opacity:0;pointer-events:none}
+.load b{display:block;width:180px;height:3px;background:var(--line);border-radius:3px;margin:10px auto 0;overflow:hidden}
+.load b i{display:block;height:100%;width:0;background:var(--accent)}
+.panel{background:var(--card);border-left:1px solid var(--line);padding:92px 30px 40px;height:100vh;overflow:auto}
+.top .links,.lang{background:rgba(255,255,255,.85);border-radius:99px}.top .links{padding:6px 16px 6px 0}
+h1{font:700 clamp(34px,3.2vw,46px)/1 var(--display);letter-spacing:-.02em;margin:0 0 12px}
+.lead{color:var(--muted);margin:0 0 26px}
+.grp{padding:16px 0;border-top:1px solid var(--line)}
+.grp>b{display:block;font:600 15px var(--display);margin-bottom:10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 13px;font-size:14px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.seg button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.sw{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.faces{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.faces button{border:2px solid transparent;background:#000;border-radius:8px;padding:0;cursor:pointer;aspect-ratio:320/172;overflow:hidden}
+.faces button canvas{width:100%;height:100%;display:block}
+.faces button[aria-pressed=true]{border-color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.small{font-size:13px;color:var(--muted)}
+.small a{color:inherit}
+.note{min-height:0;margin:10px 0 0;font-size:14px;color:var(--accent)}
+.note:empty{display:none}
+.files ul{list-style:none;margin:0 0 12px;padding:0}
+.files li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.files li a{color:var(--ink);text-decoration:none;word-break:break-all}
+.files li a:hover{color:var(--accent)}
+.files li span{color:var(--muted);white-space:nowrap}
+.btn{border:0;border-radius:99px;background:var(--ink);color:#fff;padding:10px 18px;cursor:pointer;font-weight:500}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.no3d .stage::after{content:attr(data-fail);position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);padding:40px;text-align:center}
+@media (max-width:900px){.top{position:absolute}.panel{height:auto;overflow:visible}main{grid-template-columns:1fr}.stage{position:relative;height:62vh}.panel{border-left:0;border-top:1px solid var(--line);padding-top:26px}.top .links{display:none}}
+@media (prefers-reduced-motion:reduce){.load{transition:none}}
+</style></head><body>
+<header class="top">
+  <a class="back" href="../"><i aria-hidden="true"></i>DeskBot</a>
+  <span class="sp"></span>
+  <nav class="links"><a href="../#parcalar" data-t="parts">Parçalar</a><a href="../designer/" data-t="designer">Yüz tasarla</a><a href="https://github.com/sefasaid/Deskbot">GitHub</a></nav>
+  <div class="lang" role="group" aria-label="Dil / Language"><button type="button" data-lang="tr">TR</button><button type="button" data-lang="en">EN</button></div>
+</header>
+<main>
+  <div class="stage" id="stageWrap" data-fail="">
+    <canvas id="stage" aria-label="3D DeskBot"></canvas>
+    <div class="load" id="load"><div><span data-t="loading">Parçalar yükleniyor…</span><b><i id="bar"></i></b></div></div>
+    <div class="hint" data-t="drag">Döndürmek için sürükle</div>
+  </div>
+  <section class="panel">
+    <h1 data-t="title">DeskBot'unu giydir</h1>
+    <p class="lead" data-t="lead">Seçtiğin parçalar robotta yerine oturur; altta basman gereken dosyalar çıkar.</p>
+    <div class="grp"><b data-t="legs">Bacaklar</b><div class="seg" id="c-legs"></div></div>
+    <div class="grp"><b data-t="ears">Kulaklık</b><div class="seg" id="c-ear"></div></div>
+    <div class="grp"><b data-t="top">Tepe aksesuarı</b><div class="chips" id="c-acc"></div><p class="note" id="c-note" aria-live="polite"></p></div>
+    <div class="grp"><b data-t="button">Konuşma tuşu</b><div class="seg" id="c-btn"></div></div>
+    <div class="grp"><b data-t="face">Yüz ifadesi</b><div class="faces" id="c-face"></div>
+      <div class="row"><button type="button" class="btn ghost" id="c-talk" aria-pressed="false" data-t="talk">Konuştur</button>
+      <span class="small" id="packNote"></span></div></div>
+    <div class="grp files"><b data-t="files">Basılacak dosyalar</b><ul id="c-files"></ul>
+      <div class="row"><button type="button" class="btn" id="c-copy" data-t="copy">Listeyi kopyala</button>
+      <a class="small" href="https://github.com/sefasaid/Deskbot/tree/main/hardware" data-t="all">Tüm dosyalar GitHub'da</a></div></div>
+  </section>
+</main>
+<script src="face.js"></script>
+<script>
+"use strict";
+const REPO="https://github.com/sefasaid/Deskbot/blob/main/hardware/";
+const ACC=[
+ {id:"02",n:["Fiyonk","Bow"],c:"#e87aa4",dir:"02-bow",files:["bow.stl"]},
+ {id:"03",n:["Silindir şapka","Top hat"],c:"#222222",dir:"03-top-hat",files:["top-hat.stl"]},
+ {id:"04",n:["Kedi kulakları","Cat ears"],c:"#222222",dir:"04-cat-ears",files:["cat-ears.stl"]},
+ {id:"05",n:["Ayı kulakları","Bear ears"],c:"#7a4a2a",dir:"05-bear-ears",files:["bear-ears.stl"]},
+ {id:"06",n:["Tavşan kulakları","Bunny ears"],c:"#eeeeee",dir:"06-bunny-ears",files:["bunny-ears.stl"]},
+ {id:"07",n:["Taç","Crown"],c:"#d4a017",dir:"07-crown",files:["crown.stl"]},
+ {id:"08",n:["Anten","Antennae"],c:"#222222",dir:"08-antenna",files:["antenna.stl"]},
+ {id:"09",n:["Pervaneli şapka","Propeller cap"],c:"#2e86de",dir:"09-propeller-cap",files:["propeller-cap.stl","propeller-cap-propeller.stl"]},
+ {id:"10",n:["Unicorn boynuzu","Unicorn horn"],c:"#f2c9ff",dir:"10-unicorn-horn",files:["unicorn-horn.stl"]},
+ {id:"11",n:["Parti şapkası","Party hat"],c:"#ff9f43",dir:"11-party-hat",files:["party-hat.stl"]},
+ {id:"12",n:["Noel şapkası","Santa hat"],c:"#c0392b",dir:"12-santa-hat",files:["santa-hat.stl"]},
+ {id:"13",n:["Aşçı şapkası","Chef hat"],c:"#eeeeee",dir:"13-chef-hat",files:["chef-hat.stl"]},
+ {id:"14",n:["Mezuniyet kepi","Graduation cap"],c:"#222222",dir:"14-graduation-cap",files:["graduation-cap.stl"]},
+ {id:"15",n:["Saksıda çiçek","Potted flower"],c:"#ffd32a",dir:"15-flower-pot",files:["flower-pot.stl"]}
+];
+const TXT={
+ tr:{},
+ en:{parts:"Parts",designer:"Face designer",loading:"Loading the parts…",drag:"Drag to turn",title:"Dress up your DeskBot",lead:"Pick parts and they snap onto the robot; the files to print appear below.",legs:"Legs",ears:"Headphones",top:"Top accessory",button:"Talk button",face:"Expression",talk:"Make it talk",files:"Files to print",copy:"Copy list",all:"All files on GitHub"},
+};
+document.querySelectorAll("[data-t]").forEach(e=>TXT.tr[e.dataset.t]=e.textContent);
+const UI={stand:["Ayakta","Standing"],sit:["Oturan","Sitting"],band:["Bantlı","With band"],cups:["Bantsız","Cups only"],noear:["Yok","None"],
+ none:["Boş","None"],nobtn:["Yok, adıyla çağır","No, call it by name"],btn:["Var (sağ yan)","Yes (right side)"],
+ n1:["Bant tepeden geçtiği için şapkayla birlikte takılmaz; bandı çıkardım, kulaklıklar yerinde.","The band crosses the top, so it can't go with a hat. I took it off; the cups stay."],
+ n2:["Bant için tepe boş olmalı; aksesuarı çıkardım.","The band needs a clear top, so I took the accessory off."],
+ x2:["2 adet","×2"],plate:["tek tabla","one plate"],copied:["Kopyalandı","Copied"],fail:["Kopyalanamadı","Copy failed"],
+ pack:["Ekranda tasarımcıda yaptığın yüz var.","The screen shows the face you made in the designer."],
+ fail3d:["3B görünüm bu tarayıcıda açılamadı. Seçimler ve dosya listesi yine çalışır.","3D view couldn't start in this browser. Options and the file list still work."]};
+const NAMES={tr:{neutral:"normal",happy:"mutlu",laugh:"kahkaha",sad:"üzgün",angry:"kızgın",surprised:"şaşkın",love:"aşık",sleepy:"uykulu",thinking:"düşünceli",listening:"dinliyor",confused:"kafası karışık",wink:"göz kırpma",scared:"korkmuş",excited:"heyecanlı",dizzy:"başı dönmüş",smug:"sinsi",shy:"utangaç",crying:"ağlıyor",bored:"sıkılmış",dead:"bayılmış"}};
+let L=0,lang="tr";const t=v=>Array.isArray(v)?v[L]:v;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const S={legs:"stand",ear:"band",acc:null,face:"happy",talk:false,btn:"0"};
+let note="";
+// a face pack made in the designer (same site, same storage)
+let PACK=null;try{const p=JSON.parse(localStorage.getItem("deskbot-face-v1"));if(p&&p.faces&&(Object.keys(p.faces).length||p.color))PACK=p}catch(e){}
+function facePreset(id){return PACK&&PACK.faces[id]?PACK.faces[id]:builtin(id)}
+function faceColor(){return PACK&&PACK.color?parseInt(PACK.color.slice(1),16):LCD}
+function set(p){Object.assign(S,p);note="";
+ if(p.acc&&S.ear==="band"){S.ear="cups";note=t(UI.n1)}else if(p.ear==="band"&&S.acc){S.acc=null;note=t(UI.n2)}
+ render()}
+function files(){
+ const f=[["body/body-shell.stl",""],[S.btn==="1"?"body/body-base.stl":"body/body-base_no_button.stl",""]];
+ f.push(S.legs==="sit"?["legs/sitting/sitting-plate.stl",t(UI.plate)]:["legs/standing/standing-plate.stl",t(UI.plate)]);
+ if(S.ear==="band")f.push(["accessories/01-headphones/headphones-plate.stl",t(UI.plate)]);
+ else if(S.ear==="cups")f.push(["accessories/01-headphones/headphones-cup.stl",t(UI.x2)]);
+ else f.push(["body/body-plug_side.stl",t(UI.x2)]);
+ const a=ACC.find(x=>x.id===S.acc);
+ if(a){f.push(["body/body-pin.stl",""]);a.files.forEach(x=>f.push([`accessories/${a.dir}/${x}`,""]))}
+ else f.push(["body/body-plug_top.stl",""]);
+ return f;
+}
+const thumbs={};
+function render(){
+ const seg=(el,opts,key)=>{$(el).innerHTML=opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${S[key]===v}">${esc(t(l))}</button>`).join("")};
+ seg("c-legs",[["stand",UI.stand],["sit",UI.sit]],"legs");
+ seg("c-ear",[["band",UI.band],["cups",UI.cups],["none",UI.noear]],"ear");
+ seg("c-btn",[["0",UI.nobtn],["1",UI.btn]],"btn");
+ $("c-acc").innerHTML=`<button type="button" data-v="" aria-pressed="${!S.acc}">${esc(t(UI.none))}</button>`+ACC.map(a=>`<button type="button" data-v="${a.id}" aria-pressed="${S.acc===a.id}"><span class="sw" style="background:${a.c}"></span>${esc(t(a.n))}</button>`).join("");
+ document.querySelectorAll("#c-face button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===S.face));const n=lang==="tr"?NAMES.tr[b.dataset.v]:b.dataset.v;b.title=n;b.setAttribute("aria-label",n)});
+ $("c-talk").setAttribute("aria-pressed",String(S.talk));$("c-talk").classList.toggle("btn",true);$("c-talk").classList.toggle("ghost",!S.talk);
+ $("c-note").textContent=note;
+ $("c-files").innerHTML=files().map(([p,q])=>`<li><a href="${REPO+p}">${esc(p)}</a><span>${esc(q)}</span></li>`).join("");
+ $("packNote").textContent=PACK?t(UI.pack):"";
+}
+// expression thumbnails (drawn with the robot's own renderer)
+IDS.forEach(id=>{const b=document.createElement("button");b.type="button";b.dataset.v=id;const c=document.createElement("canvas");c.width=320;c.height=172;b.append(c);$("c-face").append(b);thumbs[id]=c;
+ drawFace(c.getContext("2d"),{p:facePreset(id),emo:id,t:1200,lookX:0,lookY:0,breath:0,talk:0,mic:.5,pop:1,jx:0,jy:0,color:faceColor()},{grid:false,glow:true})});
+$("c-legs").onclick=e=>{const b=e.target.closest("button");if(b)set({legs:b.dataset.v})};
+$("c-ear").onclick=e=>{const b=e.target.closest("button");if(b)set({ear:b.dataset.v})};
+$("c-btn").onclick=e=>{const b=e.target.closest("button");if(b)set({btn:b.dataset.v})};
+$("c-acc").onclick=e=>{const b=e.target.closest("button");if(b)set({acc:b.dataset.v||null})};
+$("c-face").onclick=e=>{const b=e.target.closest("button");if(b)set({face:b.dataset.v,talk:false})};
+$("c-talk").onclick=()=>set({talk:!S.talk});
+$("c-copy").onclick=async e=>{const btn=e.currentTarget,lab=btn.textContent;
+ try{await navigator.clipboard.writeText(files().map(f=>"hardware/"+f[0]+(f[1]?"  ("+f[1]+")":"")).join("\n"));btn.textContent=t(UI.copied)}catch(x){btn.textContent=t(UI.fail)}
+ setTimeout(()=>btn.textContent=lab,1600)};
+function setLang(code){lang=code;L=code==="en"?1:0;document.documentElement.lang=code;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=TXT[code][e.dataset.t]||TXT.tr[e.dataset.t]);
+ document.querySelectorAll(".lang button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===code)));
+ $("stageWrap").dataset.fail=t(UI.fail3d);
+ try{localStorage.setItem("deskbot-lang",code)}catch(e){}
+ note="";render()}
+document.querySelector(".lang").onclick=e=>{const b=e.target.closest("button");if(b)setLang(b.dataset.lang)};
+// start with an accessory from the link: builder/?acc=03
+const q=new URLSearchParams(location.search);if(ACC.some(a=>a.id===q.get("acc")))set({acc:q.get("acc")});
+let saved=null;try{saved=localStorage.getItem("deskbot-lang")}catch(e){}
+setLang(saved||((navigator.language||"").toLowerCase().startsWith("tr")?"tr":"en"));
+window.DESK={S,ACC,facePreset,faceColor,
+ progress(p){$("bar").style.width=Math.round(p*100)+"%"},
+ ready(){$("load").classList.add("done")},
+ fail(){document.body.classList.add("no3d");$("load").classList.add("done")}};
+setTimeout(()=>{if(!window.DESK3D)window.DESK.fail()},15000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const D=window.DESK;window.DESK3D=true;
+const cv=document.getElementById('stage'),wrap=document.getElementById('stageWrap');
+let R;
+try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){D.fail();throw e}
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.toneMapping=THREE.ACESFilmicToneMapping;R.outputColorSpace=THREE.SRGBColorSpace;
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;
+const cam=new THREE.PerspectiveCamera(28,1,1,4000);
+scene.add(new THREE.HemisphereLight(0xffffff,0x663311,0.7));
+const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(-140,300,220);key.castShadow=true;
+Object.assign(key.shadow.camera,{left:-160,right:160,top:160,bottom:-160,near:50,far:900});key.shadow.mapSize.set(2048,2048);key.shadow.bias=-0.0004;key.shadow.normalBias=0.4;key.shadow.radius=6;
+scene.add(key);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:0.2}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+const root=new THREE.Group();root.rotation.x=-Math.PI/2;scene.add(root);
+const head=new THREE.Group();root.add(head);
+
+// live screen: the robot's renderer draws into a canvas texture every frame
+const sc=document.createElement('canvas');sc.width=320;sc.height=172;const sx=sc.getContext('2d',{willReadFrequently:true});
+const tex=new THREE.CanvasTexture(sc);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+const screen=new THREE.Mesh(new THREE.PlaneGeometry(35,19.5),new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));
+screen.rotation.x=Math.PI/2;screen.position.set(0,-20.15,22);head.add(screen);
+const F={cur:D.S.face,prev:D.S.face,at:0,blinkAt:1500,blinkStart:-1};
+const lerp=(a,b,k)=>a+(b-a)*k;
+function mix(a,b,k){if(typeof a==='number')return lerp(a,b,k);if(typeof a==='string')return k<.5?a:b;if(Array.isArray(a))return a.map((v,i)=>mix(v,b[i],k));const o={};for(const n in a)o[n]=mix(a[n],b[n],k);return o}
+function drawScreen(now){
+ if(D.S.face!==F.cur){F.prev=F.cur;F.cur=D.S.face;F.at=now;F.blinkStart=now}
+ let bt=Math.min(1,(now-F.at)/140);bt=bt<.5?2*bt*bt:1-Math.pow(-2*bt+2,2)/2;
+ const p=mix(D.facePreset(F.prev),D.facePreset(F.cur),bt);
+ const canBlink=!['laugh','love','dead','dizzy','excited','crying'].includes(F.cur);
+ if(canBlink&&F.blinkStart<0&&now>=F.blinkAt)F.blinkStart=now;
+ let blink=0;if(F.blinkStart>=0){const ph=(now-F.blinkStart)/140;if(ph>=1){F.blinkStart=-1;F.blinkAt=now+2400+Math.random()*3200}else blink=Math.sin(ph*Math.PI)}
+ for(const e of p.eyes)if(e.kind==='normal'){e.w*=1+.18*blink;e.h*=1-.86*blink}
+ const talk=D.S.talk?Math.max(0,.55+.45*Math.sin(now*.019)*Math.sin(now*.007+1)):0;
+ if(talk>.02&&p.mouth.round<.5){p.mouth.open=Math.max(p.mouth.open,Math.min(1,talk*1.1));if(p.mouth.w<56)p.mouth.w=lerp(p.mouth.w,56,Math.min(1,talk*2));p.mouth.tilt*=1-Math.min(1,talk*2)}
+ const pp=(now-F.at)/260;
+ drawFace(sx,{p,emo:F.cur,t:now,lookX:0,lookY:0,breath:Math.sin(now*6.2832/4200)*1.5,talk,mic:.45+.3*Math.sin(now*.011),pop:pp<1?1+.07*Math.sin(pp*Math.PI):1,jx:0,jy:0,color:D.faceColor()},{grid:true,glow:true});
+ tex.needsUpdate=true;
+}
+
+let W=1,H=1;
+function size(){W=wrap.clientWidth;H=wrap.clientHeight;R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(wrap);size();
+
+const TOTAL=1624763;
+async function load(){
+ const r=await fetch('models.json');if(!r.ok)throw new Error(r.status);
+ const total=+r.headers.get('content-length')||TOTAL;
+ const rd=r.body.getReader();const ch=[];let got=0;
+ for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;D.progress(Math.min(1,got/total))}
+ const all=new Uint8Array(got);let o=0;for(const c of ch){all.set(c,o);o+=c.length}
+ return JSON.parse(new TextDecoder().decode(all));
+}
+const mat=(c,r=0.55)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0,envMapIntensity:0.75});
+const GRAY=mat('#b4b9c0',0.5),BLACK=mat('#232428',0.48);
+const M={};
+function mesh(id,g,m,parent){const x=new THREE.Mesh(g,m);x.castShadow=x.receiveShadow=true;parent.add(x);M[id]=x;return x}
+let data;
+try{data=await load()}catch(e){D.fail();throw e}
+for(const o of data){
+ let g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(o.p,v=>v*0.02),3));g.setIndex(o.i);
+ g=toCreasedNormals(g,0.55);
+ const id=o.id;
+ if(id.startsWith('acc_')){const a=D.ACC.find(x=>x.id===id.slice(4));mesh(id,g,mat(a?a.c:'#888',0.5),head)}
+ else if(id==='shell'||id.startsWith('plug'))mesh(id,g,GRAY,head);
+ else if(id==='legs_stand'||id==='legs_sit'||id==='base'||id==='base_btn')mesh(id,g,BLACK,root);
+ else mesh(id,g,id==='pin'?mat('#55585e'):BLACK,head);
+}
+data=null;
+D.ready();
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const ACCIDS=D.ACC.map(a=>a.id);
+const C={stand:1,sit:0,zb:13,cups:1,band:1,az:.5,el:.15,dist:330,ty:50,btn:0};
+ACCIDS.forEach(id=>C['a'+id]=0);
+let drag=0,dragEl=0;
+function frame(now){
+ requestAnimationFrame(frame);
+ const S=D.S,T={stand:S.legs==='stand'?1:0,zb:S.legs==='sit'?10:13,cups:S.ear==='none'?0:1,band:S.ear==='band'?1:0};
+ T.sit=1-T.stand;ACCIDS.forEach(id=>T['a'+id]=S.acc===id?1:0);
+ T.az=.5+drag;T.el=Math.min(.9,Math.max(-.05,.15+dragEl));T.dist=S.acc?360:330;T.ty=S.acc?60:50;
+ for(const n in T)C[n]=lerp(C[n],T[n],n==='az'||n==='el'?.15:.12);
+ const fit=Math.min(2.1,Math.max(1,.85/cam.aspect))*(W<900?1.1:1);
+ const ls=M.legs_stand,lt=M.legs_sit;
+ ls.scale.setScalar(Math.max(.001,C.stand));lt.scale.setScalar(Math.max(.001,C.sit));ls.visible=C.stand>.01;lt.visible=C.sit>.01;
+ for(const B of [M.base,M.base_btn])B.position.z=C.zb;
+ M.base_btn.visible=S.btn==='1';M.base.visible=!M.base_btn.visible;
+ head.position.z=C.zb+18;
+ M.cup_l.position.x=-36*(1-C.cups);M.cup_r.position.x=36*(1-C.cups);M.cup_l.visible=M.cup_r.visible=C.cups>.01;
+ M.plug_side.visible=S.ear==='none'&&C.cups<.3;
+ M.band.position.z=38*(1-C.band);M.band.visible=C.band>.01;
+ let anyAcc=0;
+ for(const id of ACCIDS){const m=M['acc_'+id];if(!m)continue;const v=C['a'+id];m.visible=v>.01;m.position.z=60*(1-v);m.rotation.z=1.4*(1-v);anyAcc=Math.max(anyAcc,v)}
+ M.pin.visible=anyAcc>.3;M.plug_top.visible=!M.pin.visible;
+ drawScreen(now);
+ const calm=RM.matches?0:1,az=C.az+calm*Math.sin(now/1000*.35)*.06,d=C.dist*fit;
+ cam.position.set(Math.sin(az)*Math.cos(C.el)*d,C.ty+Math.sin(C.el)*d,Math.cos(az)*Math.cos(C.el)*d);
+ cam.lookAt(0,C.ty,0);
+ R.render(scene,cam);
+}
+requestAnimationFrame(frame);
+// drag to turn (horizontal) and tilt (vertical)
+let px=null,py=null;
+cv.addEventListener('pointerdown',e=>{px=e.clientX;py=e.clientY;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(px==null)return;drag-=(e.clientX-px)*.01;dragEl+=(e.clientY-py)*.006;px=e.clientX;py=e.clientY});
+const up=()=>{px=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+</script>
+</body></html>
