@@ -104,6 +104,8 @@ ve ekranın kart kenarlarına uzaklığı (çizim: 1,00 / 2,93 mm). Farklıysa `
 
 ## Kablolama ve güç
 
+![Bağlantı şeması](docs/img/wiring.svg)
+
 Ekran, BOOT tuşu (GPIO0), hareket sensörü (I2C 48/47), RGB LED (GPIO38) ve pil ölçümü (GPIO1) kartın üstünde; kablo gerekmez.
 
 | S3 pini (yan pin sırası) | INMP441 mikrofon | MAX98357A amfi |

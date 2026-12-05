@@ -179,6 +179,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   .rv{opacity:1;transform:none;transition:none}.hero__img img{animation:none}.scroll-hint span{animation:none}
   .step{transition:none}
 }
+.wiring img{width:100%;height:auto;border-radius:18px;display:block}.wir-en{display:none!important}html[lang=en] .wir-en{display:block!important}html[lang=en] .wir-tr{display:none!important}
 </style>
 </head>
 <body>
@@ -277,6 +278,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
         <li class="rv" style="--d:.16s"><b data-en="Flash it">Yazılımı yükle</b><p data-en="Program the board once over USB. Enter your Wi-Fi and the robot’s name on its setup page.">Kartı USB ile bir kez programla. Kurulum sayfasında Wi-Fi'yi ve robotun adını gir.</p></li>
         <li class="rv" style="--d:.24s"><b data-en="Assemble">Birleştir</b><p data-en="Wire the modules, place them in the body, close the head with two M3 screws.">Modülleri kablola, gövdeye yerleştir, kafayı iki M3 vidayla kapat.</p></li>
       </ol>
+      <figure class="rv wiring" style="margin:48px 0 0">
+        <img class="wir-tr" src="img/wiring.svg?v=1" alt="Bağlantı şeması: ESP32-S3 kart, INMP441 mikrofon, MAX98357A amfi, hoparlör, LiPo pil, TP4056 şarj kartı, anahtar ve tuş" loading="lazy" width="1200" height="1010">
+        <img class="wir-en" src="img/wiring-en.svg?v=1" alt="Wiring diagram: ESP32-S3 board, INMP441 mic, MAX98357A amp, speaker, LiPo, TP4056 charger, switch and button" loading="lazy" width="1200" height="1010">
+      </figure>
     </div>
   </section>
 

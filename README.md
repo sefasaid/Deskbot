@@ -117,6 +117,8 @@ flat top of the head (±20 × ±16 mm). The headphone band crosses the top of th
 
 ## Wiring and power
 
+![Wiring diagram](docs/img/wiring-en.svg)
+
 The screen, BOOT button (GPIO0), IMU (I2C 48/47), RGB LED (GPIO38) and battery sense (GPIO1) are on the board; no wires.
 
 | S3 pin (side header) | INMP441 mic | MAX98357A amp |

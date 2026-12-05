@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1010" font-family="ui-rounded, 'SF Pro Rounded', Nunito, system-ui, sans-serif" font-size="15">
+<rect width="1200" height="1010" fill="#f4f6f8"/>
+<text x="60" y="56" font-size="28" font-weight="750" fill="#16202a">DeskBot bağlantı şeması</text>
+<polyline points="340,160 400,160 400,720 340,720" fill="none" stroke="#d7261e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="400,460 780,460" fill="none" stroke="#d7261e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="400" cy="460" r="6.5" fill="#d7261e"/>
+<polyline points="340,260 470,260 470,130 780,130" fill="none" stroke="#e8890c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="340,210 780,210" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="440,170 780,170" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="440,170 440,880" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="440" cy="210" r="6.5" fill="#1b1f24"/>
+<polyline points="440,500 780,500" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="440" cy="500" r="6.5" fill="#1b1f24"/>
+<polyline points="340,330 510,330 510,250 780,250" fill="none" stroke="#1f6fd1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="510,330 510,540 780,540" fill="none" stroke="#1f6fd1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="510" cy="330" r="6.5" fill="#1f6fd1"/>
+<polyline points="340,380 540,380 540,290 780,290" fill="none" stroke="#14955a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="540,380 540,580 780,580" fill="none" stroke="#14955a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="540" cy="380" r="6.5" fill="#14955a"/>
+<polyline points="340,430 570,430 570,620 780,620" fill="none" stroke="#8a3fd1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="340,480 600,480 600,330 780,330" fill="none" stroke="#c79a00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="340,550 360,550 360,880 378,880" fill="none" stroke="#7a8691" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="422,880 440,880" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="240,795 260,795 260,720 282,720" fill="none" stroke="#d7261e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="240,905 260,905 260,795" fill="none" stroke="#d7261e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="260" cy="795" r="6.5" fill="#d7261e"/>
+<polyline points="240,825 300,825 440,825" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="440" cy="825" r="6.5" fill="#1b1f24"/>
+<polyline points="240,945 300,945 300,825" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="300" cy="825" r="6.5" fill="#1b1f24"/>
+<polyline points="980,520 1030,520 1030,540 1060,540" fill="none" stroke="#d7261e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="980,600 1030,600 1030,580 1060,580" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="60" y="100" width="280" height="520" rx="14" fill="#ffffff" stroke="#9aa6b1" stroke-width="1.5"/>
+<text x="74" y="126" font-weight="700" fill="#16202a">Waveshare ESP32-S3-LCD-1.47B</text>
+<text x="74" y="146" font-size="13" fill="#56636e">yan pin dizisi</text>
+<rect x="92" y="168" width="150" height="96" rx="8" fill="#000"/>
+<circle cx="140" cy="206" r="9" fill="#e4f1ff"/><circle cx="194" cy="206" r="9" fill="#e4f1ff"/>
+<path d="M150 232 Q167 246 184 232" stroke="#e4f1ff" stroke-width="5" fill="none" stroke-linecap="round"/>
+<circle cx="340" cy="160" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="328" y="165" text-anchor="end" fill="#16202a">BAT</text>
+<circle cx="340" cy="210" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="328" y="215" text-anchor="end" fill="#16202a">GND</text>
+<circle cx="340" cy="260" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="328" y="265" text-anchor="end" fill="#16202a">3V3</text>
+<circle cx="340" cy="330" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="328" y="335" text-anchor="end" fill="#16202a">IO4</text>
+<circle cx="340" cy="380" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="328" y="385" text-anchor="end" fill="#16202a">IO5</text>
+<circle cx="340" cy="430" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="328" y="435" text-anchor="end" fill="#16202a">IO6</text>
+<circle cx="340" cy="480" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="328" y="485" text-anchor="end" fill="#16202a">IO7</text>
+<circle cx="340" cy="550" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="328" y="555" text-anchor="end" fill="#16202a">IO8</text>
+<foreignObject x="76" y="300" width="160" height="200"><div xmlns="http://www.w3.org/1999/xhtml" style="font:13px/1.4 ui-rounded,system-ui,sans-serif;color:#56636e">Kartın üstünde hazır, kablo yok: ekran, BOOT tuşu, IMU, RGB LED, pil ölçümü.</div></foreignObject>
+<rect x="780" y="64" width="210" height="296" rx="14" fill="#ffffff" stroke="#9aa6b1" stroke-width="1.5"/>
+<text x="794" y="90" font-weight="700" fill="#16202a">INMP441 mikrofon</text>
+<circle cx="780" cy="130" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="792" y="135" fill="#16202a">VDD</text>
+<circle cx="780" cy="170" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="792" y="175" fill="#16202a">GND</text>
+<circle cx="780" cy="210" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="792" y="215" fill="#16202a">L/R</text>
+<circle cx="780" cy="250" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="792" y="255" fill="#16202a">SCK</text>
+<circle cx="780" cy="290" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="792" y="295" fill="#16202a">WS</text>
+<circle cx="780" cy="330" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="792" y="335" fill="#16202a">SD</text>
+<rect x="780" y="400" width="210" height="330" rx="14" fill="#ffffff" stroke="#9aa6b1" stroke-width="1.5"/>
+<text x="794" y="426" font-weight="700" fill="#16202a">MAX98357A amfi</text>
+<circle cx="780" cy="460" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="792" y="465" fill="#16202a">VIN</text>
+<circle cx="780" cy="500" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="792" y="505" fill="#16202a">GND</text>
+<circle cx="780" cy="540" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="792" y="545" fill="#16202a">BCLK</text>
+<circle cx="780" cy="580" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="792" y="585" fill="#16202a">LRC</text>
+<circle cx="780" cy="620" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="792" y="625" fill="#16202a">DIN</text>
+<text x="792" y="668" fill="#8d98a3">SD — boş</text><text x="792" y="694" fill="#8d98a3">GAIN — boş</text>
+<circle cx="980" cy="520" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="968" y="525" text-anchor="end" fill="#16202a">+</text>
+<circle cx="980" cy="600" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="968" y="605" text-anchor="end" fill="#16202a">−</text>
+<path d="M1060 530 h24 l30 -30 v120 l-30 -30 h-24 z" fill="#2b333c"/>
+<path d="M1128 535 q16 25 0 50 M1140 522 q26 38 0 76" stroke="#2b333c" stroke-width="4" fill="none" stroke-linecap="round"/>
+<text x="1050" y="650" font-weight="700" fill="#16202a">Hoparlör 28 mm 8 Ω</text>
+<rect x="60" y="770" width="180" height="80" rx="14" fill="#fff7e0" stroke="#9aa6b1" stroke-width="1.5"/>
+<text x="74" y="796" font-weight="700" fill="#16202a">LiPo 3.7 V</text>
+<circle cx="240" cy="795" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="228" y="800" text-anchor="end" fill="#d7261e">+</text>
+<circle cx="240" cy="825" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="228" y="830" text-anchor="end" fill="#16202a">−</text>
+<rect x="60" y="880" width="180" height="90" rx="14" fill="#ffffff" stroke="#9aa6b1" stroke-width="1.5"/>
+<text x="74" y="906" font-weight="700" fill="#16202a">TP4056</text>
+<text x="74" y="926" font-size="13" fill="#56636e">şarj kartı (USB-C)</text>
+<circle cx="240" cy="905" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="228" y="910" text-anchor="end" fill="#d7261e">B+</text>
+<circle cx="240" cy="945" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
+<text x="228" y="950" text-anchor="end" fill="#16202a">B−</text>
+<text x="74" y="992" font-size="13" fill="#56636e">↑ USB-C şarj girişi</text>
+<rect x="282" y="700" width="58" height="40" rx="8" fill="#fff" stroke="#9aa6b1" stroke-width="1.5"/>
+<rect x="296" y="710" width="16" height="20" rx="3" fill="#2b333c"/>
+<text x="250" y="690" font-weight="700" fill="#16202a">Anahtar SS-12D00</text>
+<rect x="378" y="862" width="44" height="36" rx="7" fill="#fff" stroke="#9aa6b1" stroke-width="1.5"/><circle cx="400" cy="880" r="10" fill="#2b333c"/>
+<text x="400" y="924" text-anchor="middle" font-size="13" fill="#56636e">Konuşma tuşu (isteğe bağlı)</text>
+<line x1="640" y1="790" x2="670" y2="790" stroke="#d7261e" stroke-width="5" stroke-linecap="round"/><text x="682" y="795" fill="#16202a">Pil (+) / BAT</text>
+<line x1="900" y1="790" x2="930" y2="790" stroke="#e8890c" stroke-width="5" stroke-linecap="round"/><text x="942" y="795" fill="#16202a">3V3</text>
+<line x1="640" y1="816" x2="670" y2="816" stroke="#1b1f24" stroke-width="5" stroke-linecap="round"/><text x="682" y="821" fill="#16202a">GND</text>
+<line x1="900" y1="816" x2="930" y2="816" stroke="#1f6fd1" stroke-width="5" stroke-linecap="round"/><text x="942" y="821" fill="#16202a">BCLK · IO4</text>
+<line x1="640" y1="842" x2="670" y2="842" stroke="#14955a" stroke-width="5" stroke-linecap="round"/><text x="682" y="847" fill="#16202a">WS · IO5</text>
+<line x1="900" y1="842" x2="930" y2="842" stroke="#8a3fd1" stroke-width="5" stroke-linecap="round"/><text x="942" y="847" fill="#16202a">DOUT · IO6</text>
+<line x1="640" y1="868" x2="670" y2="868" stroke="#c79a00" stroke-width="5" stroke-linecap="round"/><text x="682" y="873" fill="#16202a">DIN · IO7</text>
+<line x1="900" y1="868" x2="930" y2="868" stroke="#7a8691" stroke-width="5" stroke-linecap="round"/><text x="942" y="873" fill="#16202a">IO8 tuş</text>
+<text x="640" y="912" font-size="13.5" fill="#3c4853">• INMP441 L/R → GND: mikrofon sol kanala geçer.</text>
+<text x="640" y="934" font-size="13.5" fill="#3c4853">• MAX98357A SD ve GAIN bacakları boş kalır.</text>
+<text x="640" y="956" font-size="13.5" fill="#3c4853">• Pin sırası kartta farklı olabilir: yerine değil etikete bak.</text>
+<text x="640" y="978" font-size="13.5" fill="#3c4853">• İlk yüklemeyi kartın kendi USB-C'siyle, kutuyu kapatmadan yap; sonrası Wi-Fi (OTA).</text>
+</svg>
