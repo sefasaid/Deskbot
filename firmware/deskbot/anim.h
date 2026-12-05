@@ -3,13 +3,14 @@
 #include <stdint.h>
 
 enum class Emotion : uint8_t {
-  Neutral, Happy, Laugh, Sad, Angry, Surprised, Love, Sleepy, Thinking, Listening, Confused, Wink, COUNT
+  Neutral, Happy, Laugh, Sad, Angry, Surprised, Love, Sleepy, Thinking, Listening, Confused, Wink,
+  Scared, Excited, Dizzy, Smug, Shy, Crying, Bored, Dead, COUNT
 };
 
 const char* emotionId(Emotion e);          // "happy" ...
 Emotion emotionFromId(const char* id);     // unknown -> Neutral
 
-enum class EyeKind : uint8_t { Normal, Heart, Chevron, ClosedArc, ClosedLine };
+enum class EyeKind : uint8_t { Normal, Heart, Chevron, ClosedArc, ClosedLine, Caret, Star, Spiral, Cross };  // Caret = ^
 
 struct EyeShape {
   float w, h, r;        // size (px) and corner radius
@@ -18,13 +19,18 @@ struct EyeShape {
   float squint;         // 0..1 bottom cut with a curve (happy ^ look)
   float dy;             // vertical offset
   EyeKind kind;
+  float brow;           // 0..1 brow line above the eye, tilted by lidAngle
 };
 
 struct FaceParams {
   EyeShape eye[2];      // 0 = left (screen), 1 = right
   float mouthW, mouthCurve, mouthOpen, mouthRound, mouthX;
+  float mouthTilt;      // -1..1 lifts the right (+) or left (-) corner: a smirk
   uint32_t eyeColor;    // 0xRRGGBB
   float blush;          // 0..1
+  float sweat;          // 0..1 sweat drop beside the left eye
+  float mouthWave;      // 0..1 wobbly mouth line (dizzy, shy)
+  float tears;          // 0..1 tears running down (crying)
 };
 
 struct FaceFrame {
@@ -36,6 +42,10 @@ struct FaceFrame {
   Emotion emo;
   uint32_t t;           // ms, for extras animation
   uint32_t sinceChange; // ms since emotion changed
+  float pop;            // >1 for a moment after an emotion change (squash and stretch)
+  float jx, jy;         // whole-face motion: bounce, tremble, sway (px)
+  float glitch;         // 0..1 short digital glitch on the screen
+  uint32_t glitchSeed;
 };
 
 class FaceAnimator {
@@ -63,5 +73,8 @@ class FaceAnimator {
   // gaze
   float lookX_ = 0, lookY_ = 0, lookTX_ = 0, lookTY_ = 0; uint32_t nextSaccade_ = 1200, forcedLookUntil_ = 0;
   float talkIn_ = 0, micIn_ = 0, talk_ = 0, mic_ = 0;
+  // idle tricks (only while neutral and quiet)
+  uint32_t nextTrick_ = 9000, trickStart_ = 0; uint8_t trick_ = 0;
+  float prevLookX_ = 0;
   FaceFrame frame_{};
 };

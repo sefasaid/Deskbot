@@ -212,7 +212,7 @@ USB CDC On Boot **Enabled**.
 Kasa kapandıktan sonra kablosuz güncelleme: IDE'de port olarak **deskbot (ağ)** seç ya da
 `arduino-cli upload -b $FQBN -p deskbot.local --protocol network firmware/deskbot`.
 
-Yazılımın yaptıkları: yüz animasyonu (12 ifade, göz kırpma, etrafa bakma, konuşurken ağız), altyazı, Wi-Fi kurulum
+Yazılımın yaptıkları: yüz animasyonu (20 ifade, göz kırpma, etrafa bakma, konuşurken ağız, boşta kendi kendine hareketler), altyazı, Wi-Fi kurulum
 sayfası (QR kod), sunucuya şifreli bağlantı (Let's Encrypt kök sertifikaları `root_ca.h` içinde, 2035/2040'a kadar geçerli),
 ses akışı (PSRAM'de 8 sn çalma / 2 sn kayıt tamponu, ses görevi ayrı çekirdekte), pil göstergesi, hareket tepkileri,
 durum LED'i.
@@ -258,9 +258,13 @@ Ayarları değiştirmek için: BOOT tuşuna basılı tutarak aç, 3 sn bekle →
 
 ### Ekran ve tepkiler
 - Düşünürken gözler yukarı bakar, cevapta Claude'un seçtiği yüz ifadesi gelir, altyazı o an okunan cümleyi gösterir.
-- 12 ifade: normal, mutlu, kahkaha, üzgün, kızgın, şaşkın, aşık, uykulu, düşünüyor, dinliyor, kafası karışık, göz kırpma.
+- 20 ifade: normal, mutlu, kahkaha, üzgün, kızgın, şaşkın, aşık, uykulu, düşünüyor, dinliyor, kafası karışık, göz kırpma,
+  korkmuş, heyecanlı, başı dönmüş, sinsi, utangaç, ağlıyor, sıkılmış, bayılmış. İfadeler hızlı bir göz kırpma ve küçük
+  bir zıplamayla değişir; bazıları bütün yüzü oynatır: kahkahada zıplar, heyecanda hoplar, korkunca titrer, başı dönünce sallanır.
+- Boşta kalınca kendi kendine oyalanır: etrafa göz gezdirir, gözlerini kısar, zıplar ya da ekranı bir an "glitch" yapar.
 - 3 dk boşta kalınca uykulu yüze geçer.
-- Hareket: sallarsan "Başım döndü!", devrilirse "Düştüm… beni kaldırır mısın?", kaldırınca "Teşekkürler!".
+- Hareket: sallarsan başı döner ("Başım döndü!"), devrilirse bayılır (X X, "Düştüm… beni kaldırır mısın?"),
+  dikince "Teşekkürler!", eline alınca heyecanlanır.
 - Pil üst çubukta görünür; %10'un altında şarj ister.
 - **LED:** kırmızı = sesini duydu / dinliyor, yeşil (dinlerken) = adını duydu, mavi = düşünüyor, yeşil = konuşuyor,
   mor = kurulum, yanıp sönen turuncu = Wi-Fi / sunucu aranıyor.

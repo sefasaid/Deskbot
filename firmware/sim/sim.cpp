@@ -53,7 +53,8 @@ int main(int argc, char** argv) {
 
   // --- every emotion ----------------------------------------------------
   const char* tr[] = {"normal", "mutlu", "kahkaha", "uzgun", "kizgin", "saskin",
-                      "asik", "uykulu", "dusunuyor", "dinliyor", "kafasi_karisik", "goz_kirpma"};
+                      "asik", "uykulu", "dusunuyor", "dinliyor", "kafasi_karisik", "goz_kirpma",
+                      "korkmus", "heyecanli", "basi_donmus", "sinsi", "utangac", "agliyor", "sikilmis", "bayilmis"};
   for (int e = 0; e < (int)Emotion::COUNT; e++) {
     FaceAnimator a(42);
     uint32_t t = 0;
@@ -98,8 +99,8 @@ int main(int argc, char** argv) {
   {  // idle: blinking + looking around
     FaceAnimator a(99);
     uint32_t t = 0;
-    for (int i = 0; i < 150; i++) {     // 6 s at 25 fps
-      run(a, t, 40);
+    for (int i = 0; i < 200; i++) {     // 16 s at 12.5 fps: blinks, glances and idle tricks
+      run(a, t, 80);
       ui::drawFace(s, a.frame(), none); ui::drawStatusBar(s, st);
       char n[48]; snprintf(n, sizeof(n), "anim_bosta_%03d", i); dump(s, n);
     }
@@ -122,8 +123,10 @@ int main(int argc, char** argv) {
   {  // cycling through emotions (shows the blend)
     FaceAnimator a(3);
     uint32_t t = 0;
-    const Emotion seq[] = {Emotion::Neutral, Emotion::Happy, Emotion::Surprised, Emotion::Love,
-                           Emotion::Sad, Emotion::Angry, Emotion::Laugh, Emotion::Sleepy, Emotion::Wink};
+    const Emotion seq[] = {Emotion::Neutral, Emotion::Happy, Emotion::Excited, Emotion::Surprised, Emotion::Love,
+                           Emotion::Shy, Emotion::Sad, Emotion::Crying, Emotion::Angry, Emotion::Scared,
+                           Emotion::Laugh, Emotion::Dizzy, Emotion::Smug, Emotion::Bored, Emotion::Sleepy,
+                           Emotion::Dead, Emotion::Wink};
     int k = 0;
     for (auto e : seq) {
       a.setEmotion(e);

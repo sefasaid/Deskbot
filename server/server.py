@@ -60,7 +60,8 @@ CONVERSATION_IDLE_RESET_S = 10 * 60     # start a fresh conversation after 10 mi
 MAX_TURNS = 40                          # ... or after this many exchanges
 
 EMOTIONS = ["neutral", "happy", "laugh", "sad", "angry", "surprised",
-            "love", "sleepy", "thinking", "confused", "wink"]
+            "love", "sleepy", "thinking", "confused", "wink",
+            "scared", "excited", "dizzy", "smug", "shy", "crying", "bored", "dead"]
 
 SYSTEM_PROMPT = """Senin adın {name}. Masanın üstünde duran, küçük, küp şeklinde, ekran yüzlü sevimli bir robotsun.
 Kullanıcıyla Türkçe sesli sohbet ediyorsun; yazdığın metin sesli okunacak ve ekranında altyazı olarak görünecek.
@@ -74,7 +75,9 @@ Konuşma tarzın:
 
 Her cevapta yüz ifadeni de seç (emotion). Cevabın duygusuna uygun olanı seç:
 neutral, happy, laugh (çok komik bir şey), sad, angry (şakayla karışık kızgınlık), surprised, love (iltifat/sevgi),
-sleepy (yorgunluk/gece), thinking, confused (anlamadığında), wink (şaka/sır)."""
+sleepy (yorgunluk/gece), thinking, confused (anlamadığında), wink (şaka/sır), scared (korku/ürkme),
+excited (heyecan/müjde), dizzy (başı dönmek/çok karışık), smug (kendinden emin/hınzır), shy (utanma/iltifata mahcup),
+crying (çok üzgün ya da sevinçten ağlama), bored (sıkıcı konu), dead (şakayla "öldüm/bittim")."""
 
 
 def clean_name(name: str) -> str:

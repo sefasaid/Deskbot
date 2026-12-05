@@ -224,7 +224,7 @@ In the Arduino IDE: *ESP32S3 Dev Module*, PSRAM **OPI**, Flash **16MB**, Partiti
 USB CDC On Boot **Enabled**. Once the body is closed, update over Wi-Fi: pick **deskbot (network)** as the port, or
 `arduino-cli upload -b $FQBN -p deskbot.local --protocol network firmware/deskbot`.
 
-What it does: face animation (12 expressions, blinking, looking around, a talking mouth), subtitles, a Wi-Fi setup page
+What it does: face animation (20 expressions, blinking, looking around, a talking mouth, idle tricks), subtitles, a Wi-Fi setup page
 (with a QR code), an encrypted connection to the server (Let's Encrypt root certificates in `root_ca.h`, valid until
 2035/2040), audio streaming (8 s playback / 2 s recording buffers in PSRAM, audio on its own core), a battery indicator,
 motion reactions and a status LED.
@@ -272,9 +272,13 @@ To change the settings later, hold BOOT while powering on for 3 s: it goes back 
 ### Screen and reactions
 - While thinking its eyes look up; the reply comes with the expression Claude picked, and the subtitle shows the sentence
   being spoken.
-- 12 expressions: neutral, happy, laughing, sad, angry, surprised, in love, sleepy, thinking, listening, confused, wink.
+- 20 expressions: neutral, happy, laughing, sad, angry, surprised, in love, sleepy, thinking, listening, confused, wink,
+  scared, excited, dizzy, smug, shy, crying, bored and knocked out. They switch with a quick blink and a little pop, and
+  some move the whole face: it bounces when laughing, hops when excited, trembles when scared and sways when dizzy.
+- When nothing happens it entertains itself: glances around, squints, hops or glitches for a moment.
 - After 3 minutes idle it gets sleepy.
-- Motion: shake it and it is dizzy, tip it over and it asks you to pick it up, stand it up and it thanks you.
+- Motion: shake it and it gets dizzy, tip it over and it is knocked out (X X) and asks you to pick it up, stand it up
+  and it thanks you, lift it and it gets excited.
 - Battery level is in the top bar; below 10 % it asks to be charged.
 - **LED:** red = hears you / listening, green (while listening) = heard its name, blue = thinking, green = talking,
   purple = setup, blinking orange = looking for Wi-Fi / the server.

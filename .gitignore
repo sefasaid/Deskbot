@@ -13,3 +13,6 @@ __pycache__/
 firmware/sim/build/
 firmware/sim/out/
 firmware/sim/deskbot_sim
+
+# reference screenshots (third-party, not ours to publish)
+ref/

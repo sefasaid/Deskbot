@@ -311,10 +311,10 @@ void loop() {
   if (mv != board::Motion::None && st == St::Idle) {
     lastActivity = now;
     switch (mv) {
-      case board::Motion::Shaken:      face.setEmotion(Emotion::Confused, 2500); caption = "Başım döndü!"; break;
-      case board::Motion::KnockedOver: face.setEmotion(Emotion::Sad); caption = "Düştüm… beni kaldırır mısın?"; break;
+      case board::Motion::Shaken:      face.setEmotion(Emotion::Dizzy, 2500); caption = "Başım döndü!"; break;
+      case board::Motion::KnockedOver: face.setEmotion(Emotion::Dead); caption = "Düştüm… beni kaldırır mısın?"; break;
       case board::Motion::BackUpright: face.setEmotion(Emotion::Happy, 2000); caption = "Teşekkürler!"; break;
-      case board::Motion::PickedUp:    face.setEmotion(Emotion::Surprised, 1500); break;
+      case board::Motion::PickedUp:    face.setEmotion(Emotion::Excited, 1500); break;
       default: break;
     }
   }

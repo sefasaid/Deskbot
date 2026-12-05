@@ -3,6 +3,10 @@
 #include <string.h>
 #include "fonts_tr.h"
 
+#ifndef FACE_LCD_GRID
+#define FACE_LCD_GRID 1   // fine dot grid over the face, like a real LCD seen up close
+#endif
+
 namespace ui {
 namespace {
 
@@ -10,13 +14,13 @@ constexpr uint32_t BG = 0x000000;
 constexpr uint32_t DIM = 0x2A3440;
 constexpr uint32_t TXT = 0xE8F4FF;
 constexpr uint32_t SUB = 0x8FA3B8;
-constexpr uint32_t ACCENT = 0x40D0FF;
+constexpr uint32_t ACCENT = 0xBFE0F5;
 constexpr uint32_t PINK = 0xFF5C9A;
 constexpr uint32_t REDC = 0xFF4D4D;
 constexpr uint32_t WHITE = 0xFFFFFF, YELLOW = 0xFFD84D, GREEN = 0x3DDC84, PANEL = 0x0B141E;
 // NOTE: LovyanGFX reads a plain int literal as RGB565 - always pass these uint32_t constants.
 
-constexpr int EYE_Y = 66, EYE_DX = 62, MOUTH_Y = 120;
+constexpr int EYE_Y = 68, EYE_DX = 70, MOUTH_Y = 116;
 
 const uint8_t* const kFonts[] = {font_tr_14, font_tr_18, font_tr_26, font_tr_40};
 int curFont = -1;
@@ -48,180 +52,223 @@ void heart(LGFX_Sprite& s, float cx, float cy, float size, uint32_t c) {
   s.fillTriangle(cx - size * 0.54f, cy - size * 0.02f, cx + size * 0.54f, cy - size * 0.02f, cx, cy + size * 0.48f, c);
 }
 
-void drawEye(LGFX_Sprite& s, const EyeShape& e, float cx, float cy, bool leftEye, uint32_t col, uint32_t t) {
-  cy += e.dy;
-  const float w = e.w, h = e.h;
+// ---- the face: monochrome LCD look -------------------------------------------------
+// Every feature is drawn three times: two dim, grown copies (the glow) and the core.
+// g = how much the shape grows (px), c = colour of this pass.
+
+void eyeShape(LGFX_Sprite& s, const EyeShape& e, float cx, float cy, bool leftEye, float k, float g,
+              uint32_t c, uint32_t t) {
+  cy += e.dy * k;
+  const float w = e.w * k, h = e.h * k, th = 7 * k + 2 * g;   // stroke width of line eyes
   switch (e.kind) {
-    case EyeKind::Heart: {
-      float pulse = 1 + 0.07f * sinf(t * 0.012f);
-      heart(s, cx, cy, w * pulse, col);
+    case EyeKind::Heart:
+      heart(s, cx, cy, w * (1 + 0.06f * sinf(t * 0.012f)) + 2 * g, c);
+      return;
+    case EyeKind::Caret: {     // ^
+      float hw = w * 0.45f, hh = h * 0.45f;
+      s.drawWideLine(cx - hw, cy + hh, cx, cy - hh, th, c);
+      s.drawWideLine(cx, cy - hh, cx + hw, cy + hh, th, c);
       return;
     }
-    case EyeKind::Chevron: {  // >  <  (laughing)
-      float dir = leftEye ? 1 : -1, hw = w * 0.36f, hh = h * 0.42f, th = 6;
-      s.drawWideLine(cx - dir * hw, cy - hh, cx + dir * hw, cy, th, col);
-      s.drawWideLine(cx + dir * hw, cy, cx - dir * hw, cy + hh, th, col);
+    case EyeKind::Chevron: {   // >  <
+      float dir = leftEye ? 1 : -1, hw = w * 0.36f, hh = h * 0.42f;
+      s.drawWideLine(cx - dir * hw, cy - hh, cx + dir * hw, cy, th, c);
+      s.drawWideLine(cx + dir * hw, cy, cx - dir * hw, cy + hh, th, c);
       return;
     }
-    case EyeKind::ClosedArc: {  // ^ (wink / happy closed)
-      float hw = w * 0.42f, hh = h * 0.30f;
-      const int N = 10;
-      float px = 0, py = 0;
-      for (int i = 0; i <= N; i++) {
-        float u = -1 + 2.0f * i / N;
-        float x = cx + u * hw, y = cy + hh * (u * u) - hh * 0.5f;
-        if (i) s.drawWideLine(px, py, x, y, 5.5f, col);
+    case EyeKind::ClosedArc: {   // a lower arc, like a content closed eye
+      float hw = w * 0.45f, hh = h * 0.5f, px = 0, py = 0;
+      for (int i = 0; i <= 10; i++) {
+        float u = -1 + i / 5.0f, x = cx + u * hw, y = cy + hh * (1 - u * u) - hh * 0.5f;
+        if (i) s.drawWideLine(px, py, x, y, th, c);
         px = x; py = y;
       }
       return;
     }
     case EyeKind::ClosedLine:
-      s.drawWideLine(cx - w * 0.4f, cy, cx + w * 0.4f, cy, 5, col);
+      s.drawWideLine(cx - w * 0.45f, cy, cx + w * 0.45f, cy, th, c);
       return;
+    case EyeKind::Star: {      // 5-point star, gently pulsing
+      float ro = (w / 2) * (1 + 0.08f * sinf(t * 0.015f)) + g * 1.4f, ri = ro * 0.45f;
+      float rot = -1.5708f + sinf(t * 0.004f) * 0.15f;
+      for (int i = 0; i < 5; i++) {
+        float a0 = rot + i * 1.2566f, a1 = a0 + 0.6283f, a2 = a0 - 0.6283f;
+        s.fillTriangle(cx + cosf(a0) * ro, cy + sinf(a0) * ro, cx + cosf(a1) * ri, cy + sinf(a1) * ri,
+                       cx + cosf(a2) * ri, cy + sinf(a2) * ri, c);
+      }
+      s.fillCircle(cx, cy, ri + 1, c);
+      return;
+    }
+    case EyeKind::Spiral: {    // turning spiral
+      float rot = t * 0.009f * (leftEye ? 1 : -1), px = cx, py = cy;
+      const int N = 40;
+      for (int i = 1; i <= N; i++) {
+        float u = i / (float)N, a = rot + u * 13.8f, r = (0.12f + 0.88f * u) * w * 0.55f;
+        float x = cx + cosf(a) * r, y = cy + sinf(a) * r;
+        s.drawWideLine(px, py, x, y, 3.2f * k + g, c);
+        px = x; py = y;
+      }
+      return;
+    }
+    case EyeKind::Cross: {     // X
+      float hw = w * 0.38f;
+      s.drawWideLine(cx - hw, cy - hw, cx + hw, cy + hw, th, c);
+      s.drawWideLine(cx - hw, cy + hw, cx + hw, cy - hw, th, c);
+      return;
+    }
     case EyeKind::Normal: break;
   }
-
-  float r = e.r;
-  if (r > h / 2) r = h / 2;
-  if (r > w / 2) r = w / 2;
-  const float x0 = cx - w / 2, y0 = cy - h / 2;
-  s.fillSmoothRoundRect(x0, y0, w, h, r, col);
-
-
-  // eyelid: everything above a (possibly tilted) line is erased
-  float lidLow = y0;   // lowest point of the eyelid line
-  if (e.lid > 0.01f || fabsf(e.lidAngle) > 0.5f) {
-    float base = y0 + e.lid * h;
-    // + angle: inner corner (towards face centre) lower; - angle: inner corner higher
-    float slope = tanf(e.lidAngle * 3.14159f / 180.0f) * w * 0.5f;
-    float yInner = base + slope, yOuter = base;
-    float yl = leftEye ? yOuter : yInner;
-    float yr = leftEye ? yInner : yOuter;
-    lidLow = yl > yr ? yl : yr;
-    const float m = 6;
-    quad(s, x0 - m, y0 - 40, x0 + w + m, y0 - 40, x0 + w + m, yr, x0 - m, yl, BG);
-  }
-  // squint (happy): cut the bottom with an ellipse -> upward-curved lower edge
-  if (e.squint > 0.01f) {
-    float ry = h * 0.55f;
-    float top = y0 + h * (1 - e.squint);   // where the cut reaches at the centre
-    s.fillEllipse(cx, top + ry, w * 0.78f, ry, BG);
-  }
-  // small highlight gives the eye depth; only where the eye is still visible
-  const float hr = w * 0.11f;
-  float hy = y0 + h * 0.26f;
-  if (hy < lidLow + hr + 3) hy = lidLow + hr + 3;
-  if (h > 24 && hy + hr < y0 + h * (1 - e.squint * 1.2f) - 3)
-    s.fillSmoothCircle(cx + w * 0.18f, hy, hr, scale(WHITE, 0.85f));
+  // dot (or bar, when squeezed by a blink)
+  float ww = w + 2 * g, hh = h + 2 * g, r = (ww < hh ? ww : hh) / 2;
+  s.fillSmoothRoundRect(cx - ww / 2, cy - hh / 2, ww, hh, r, c);
 }
 
-void drawMouth(LGFX_Sprite& s, const FaceFrame& f, float cx, float cy, uint32_t col) {
+void brow(LGFX_Sprite& s, const EyeShape& e, float cx, float cy, bool leftEye, float k, float g, uint32_t c) {
+  if (e.brow < 0.05f) return;
+  // + angle: inner end (towards the face centre) lower = angry; - angle: inner end higher = sad
+  const float len = 40 * k * e.brow, y = cy + e.dy * k - e.h * k / 2 - 13 * k;
+  const float dy = tanf(e.lidAngle * 3.14159f / 180) * len / 2;
+  const float inner = leftEye ? 1 : -1;
+  s.drawWideLine(cx - inner * len / 2, y - dy, cx + inner * len / 2, y + dy, 6 * k + 2 * g, c);
+}
+
+// fills a band between two curves sampled at N+1 points (strips of quads)
+void band(LGFX_Sprite& s, const float* x, const float* y0, const float* y1, int n, uint32_t c) {
+  for (int i = 0; i < n; i++) quad(s, x[i], y0[i], x[i + 1], y0[i + 1], x[i + 1], y1[i + 1], x[i], y1[i], c);
+}
+
+void mouthShape(LGFX_Sprite& s, const FaceFrame& f, float cx, float cy, float k, float g, uint32_t c) {
   const FaceParams& p = f.p;
-  cx += p.mouthX;
-  if (f.emo == Emotion::Listening && f.talk < 0.05f) {  // sound bars instead of a mouth
-    const int N = 7;
-    for (int i = 0; i < N; i++) {
-      float ph = f.t * 0.018f + i * 1.3f;
-      float lvl = 0.25f + f.mic * (0.55f + 0.45f * sinf(ph)) * (1 - fabsf(i - 3.0f) * 0.12f);
-      float bh = 4 + lvl * 28;
-      float x = cx + (i - 3) * 10;
-      s.fillSmoothRoundRect(x - 3, cy - bh / 2, 6, bh, 3, col);
+  cx += p.mouthX * k;
+  if (f.emo == Emotion::Listening && f.talk < 0.05f) {   // level bars instead of a mouth
+    for (int i = 0; i < 5; i++) {
+      float ph = f.t * 0.02f + i * 1.7f;
+      float lvl = 0.2f + f.mic * (0.6f + 0.4f * sinf(ph)) * (1 - fabsf(i - 2.0f) * 0.18f);
+      float bh = (8 + lvl * 30) * k + 2 * g, bw = 8 * k + 2 * g;
+      s.fillSmoothRoundRect(cx + (i - 2) * 15 * k - bw / 2, cy - bh / 2, bw, bh, bw / 2, c);
     }
     return;
   }
   if (p.mouthW < 2) return;
-  if (p.mouthRound > 0.5f) {  // "o"
-    float rx = p.mouthW * 0.5f, ry = rx * (0.7f + p.mouthOpen * 0.6f);
-    s.fillEllipse(cx, cy, rx, ry, col);
-    if (rx > 7) s.fillEllipse(cx, cy + 1, rx - 4, ry - 4, scale(col, 0.25f));
+  const float hw = p.mouthW * k / 2, th = 9 * k + 2 * g;
+  if (p.mouthRound > 0.5f) {             // tall "o" pill
+    float w = p.mouthW * k + 2 * g, h = (16 + p.mouthOpen * 26) * k + 2 * g;
+    s.fillSmoothRoundRect(cx - w / 2, cy - h / 2 + 4 * k, w, h, w / 2, c);
     return;
   }
-  const float hw = p.mouthW / 2;
-  const float curve = p.mouthCurve * 9;        // corner lift in px
-  const float open = p.mouthOpen * 20;         // opening in px at the centre
-  const int N = 14;
-  float ux[N + 1], uy[N + 1], ly[N + 1];
+  if (fabsf(p.mouthCurve) < 0.08f && fabsf(p.mouthTilt) < 0.08f && p.mouthWave < 0.05f) {
+    float w = p.mouthW * k + 2 * g, h = 12 * k + p.mouthOpen * 28 * k + 2 * g;
+    s.fillSmoothRoundRect(cx - w / 2, cy - h / 2, w, h, fminf(h / 2, 12 * k + g), c);
+    return;
+  }
+  const int N = 20;
+  float xs[N + 1], top[N + 1], bot[N + 1];
+  const float curve = p.mouthCurve * 13 * k;     // + corners up (smile)
+  const float open = p.mouthOpen * 32 * k;       // extra depth of the open mouth
+  const float o = fminf(1, open / (14 * k));     // 0 = closed line, 1 = flat-topped open mouth
+  const float half = 4.5f * k + g;               // half the stroke width
   for (int i = 0; i <= N; i++) {
     float u = -1 + 2.0f * i / N;
-    ux[i] = cx + u * hw;
-    float bow = 1 - u * u;
-    uy[i] = cy - curve * (u * u) + curve * 0.4f;            // corners up when smiling
-    ly[i] = uy[i] + open * bow * (curve >= 0 ? 1.0f : 0.6f);
-    if (curve >= 0) uy[i] -= open * bow * 0.12f;
+    xs[i] = cx + u * hw;
+    float line = cy - curve * (u * u) + curve * 0.5f - p.mouthTilt * 9 * k * u    // closed mouth
+                 + p.mouthWave * 4.5f * k * sinf(u * 9.42f + f.t * 0.012f);
+    float flat = cy - curve * 0.12f * (u * u) - p.mouthTilt * 5 * k * u;          // open: top nearly straight
+    float mid = line + (flat - line) * o;
+    float depth = open * sqrtf(fmaxf(0, 1 - powf(fabsf(u), 2.4f)));
+    if (p.mouthCurve >= 0) { top[i] = mid - half; bot[i] = mid + half + depth; }
+    else { top[i] = mid - half - depth; bot[i] = mid + half; }
   }
-  if (open > 2.5f) {
-    for (int i = 0; i < N; i++)
-      quad(s, ux[i], uy[i], ux[i + 1], uy[i + 1], ux[i + 1], ly[i + 1], ux[i], ly[i], col);
-    // tongue / inner shade
-    if (open > 8) {
-      uint32_t in = scale(col, 0.18f);
-      for (int i = 2; i < N - 2; i++)
-        quad(s, ux[i], uy[i] + 3.5f, ux[i + 1], uy[i + 1] + 3.5f, ux[i + 1], ly[i + 1] - 3, ux[i], ly[i] - 3, in);
-      s.fillEllipse(cx, ly[N / 2] - open * 0.22f, hw * 0.42f, open * 0.18f, scale(PINK, 0.8f));
-    }
-  }
-  for (int i = 0; i < N; i++) s.drawWideLine(ux[i], uy[i], ux[i + 1], uy[i + 1], 3, col);
-  if (open > 2.5f)
-    for (int i = 0; i < N; i++) s.drawWideLine(ux[i], ly[i], ux[i + 1], ly[i + 1], 2.5f, col);
+  band(s, xs, top, bot, N, c);
+  // round caps at both ends
+  s.fillSmoothCircle(xs[0], (top[0] + bot[0]) / 2, half, c);
+  s.fillSmoothCircle(xs[N], (top[N] + bot[N]) / 2, half, c);
 }
 
-void drawExtras(LGFX_Sprite& s, const FaceFrame& f, float ox, float oy) {
+void blushLines(LGFX_Sprite& s, float cx, float cy, float k, float a, float g, uint32_t c) {
+  if (a < 0.05f) return;
+  for (int i = -1; i <= 1; i++) {   // ///
+    float x = cx + i * 9 * k;
+    s.drawWideLine(x - 3 * k, cy + 5 * k, x + 3 * k, cy - 5 * k, (3.5f * k + 2 * g) * a, c);
+  }
+}
+
+void tears(LGFX_Sprite& s, float cx, float cy, float k, float a, uint32_t t, float g, uint32_t c) {
+  if (a < 0.05f) return;
+  for (int i = 0; i < 2; i++) {     // two drops per eye, falling one after the other
+    float ph = fmodf(t / 900.0f + i * 0.5f, 1.0f);
+    float y = cy + ph * 46 * k, r = (3.5f + 1.5f * (1 - ph)) * k * a + g;
+    s.fillSmoothCircle(cx, y, r, c);
+    s.fillTriangle(cx - r * 0.9f, y - r * 0.3f, cx + r * 0.9f, y - r * 0.3f, cx, y - r * 2.4f, c);
+  }
+}
+
+void sweatDrop(LGFX_Sprite& s, float x, float y, float k, float a, float g, uint32_t c) {
+  if (a < 0.05f) return;
+  float r = 6.5f * k * a + g;
+  s.fillSmoothCircle(x, y, r, c);
+  s.fillTriangle(x - r * 0.95f, y - r * 0.3f, x + r * 0.95f, y - r * 0.3f, x, y - r * 2.6f, c);
+}
+
+void drawExtras(LGFX_Sprite& s, const FaceFrame& f, float ox, float oy, uint32_t c) {
   const uint32_t t = f.t;
   switch (f.emo) {
-    case Emotion::Thinking: {  // three dots bubbling up-right
+    case Emotion::Thinking:     // three dots blinking in turn, top right
       for (int i = 0; i < 3; i++) {
-        float ph = fmodf(t / 900.0f + i * 0.33f, 1.0f);
-        float a = sinf(ph * 3.14159f);
-        s.fillSmoothCircle(258 + i * 15 + ox * 0.3f, 34 - i * 7 + oy, 3 + i * 1.5f, scale(ACCENT, 0.3f + 0.7f * a));
+        float a = 0.5f + 0.5f * sinf(t * 0.006f - i * 1.1f);
+        s.fillSmoothCircle(262 + i * 14 + ox * 0.3f, 30 + oy * 0.3f, 3.5f, scale(c, 0.25f + 0.75f * a));
       }
       break;
-    }
-    case Emotion::Sleepy: {    // floating Z's
+    case Emotion::Sleepy: {     // small z's drifting up
       font(s, F18);
       s.setTextDatum(textdatum_t::middle_center);
       for (int i = 0; i < 3; i++) {
         float ph = fmodf(t / 2600.0f + i / 3.0f, 1.0f);
-        s.setTextColor(scale(SUB, 1 - ph));
-        s.drawString(i == 1 ? "z" : "Z", 248 + ph * 30 + i * 4, 50 - ph * 36);
-      }
-      break;
-    }
-    case Emotion::Love: {      // little hearts rising
-      for (int i = 0; i < 3; i++) {
-        float ph = fmodf(t / 2200.0f + i / 3.0f, 1.0f);
-        float x = (i == 1 ? 40 : 280) + sinf(ph * 6 + i) * 6, y = 120 - ph * 90;
-        heart(s, x, y, 12 + i * 2, scale(PINK, 1 - ph));
+        s.setTextColor(scale(c, 1 - ph));
+        s.drawString("z", 250 + ph * 28 + i * 4, 52 - ph * 34);
       }
       break;
     }
     case Emotion::Confused: {
       font(s, F26);
       s.setTextDatum(textdatum_t::middle_center);
-      s.setTextColor(scale(ACCENT, 0.9f));
-      s.drawString("?", 262 + sinf(t * 0.005f) * 3, 30 + oy);
-      break;
-    }
-    case Emotion::Angry: {     // small anger mark
-      float k = 0.6f + 0.4f * sinf(t * 0.01f);
-      uint32_t c = scale(REDC, k);
-      float x = 262, y = 26;
-      s.drawWideLine(x - 8, y - 3, x - 3, y - 3, 2, c); s.drawWideLine(x - 3, y - 3, x - 3, y - 8, 2, c);
-      s.drawWideLine(x + 3, y - 8, x + 3, y - 3, 2, c); s.drawWideLine(x + 3, y - 3, x + 8, y - 3, 2, c);
-      s.drawWideLine(x - 8, y + 3, x - 3, y + 3, 2, c); s.drawWideLine(x - 3, y + 3, x - 3, y + 8, 2, c);
-      s.drawWideLine(x + 3, y + 8, x + 3, y + 3, 2, c); s.drawWideLine(x + 3, y + 3, x + 8, y + 3, 2, c);
-      break;
-    }
-    case Emotion::Surprised: {
-      if (f.sinceChange < 900) {
-        float k = 1 - f.sinceChange / 900.0f;
-        font(s, F26);
-        s.setTextDatum(textdatum_t::middle_center);
-        s.setTextColor(scale(YELLOW, k));
-        s.drawString("!", 268, 30);
-      }
+      s.setTextColor(scale(c, 0.8f));
+      s.drawString("?", 266 + sinf(t * 0.005f) * 3, 32 + oy * 0.3f);
       break;
     }
     default: break;
+  }
+}
+
+// a short digital glitch: a few horizontal bands slide sideways
+void glitchBands(LGFX_Sprite& s, uint32_t seed) {
+  uint16_t* buf = (uint16_t*)s.getBuffer();
+  if (!buf || s.getColorDepth() != 16) return;
+  static uint16_t tmp[W];
+  for (int b = 0; b < 4; b++) {
+    seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5;
+    int y0 = 30 + seed % 110, h = 3 + (seed >> 8) % 12, dx = (int)((seed >> 16) % 25) - 12;
+    if (!dx) dx = 6;
+    for (int y = y0; y < y0 + h && y < H; y++) {
+      uint16_t* row = buf + y * W;
+      for (int x = 0; x < W; x++) { int sx = x - dx; tmp[x] = (sx >= 0 && sx < W) ? row[sx] : 0; }
+      memcpy(row, tmp, sizeof(tmp));
+    }
+  }
+}
+
+// LCD look: darken every third row and column so the light shows as a fine dot grid.
+void lcdGrid(LGFX_Sprite& s, int y0, int y1) {
+  uint16_t* buf = (uint16_t*)s.getBuffer();
+  if (!buf || s.getColorDepth() != 16) return;
+  auto dim = [](uint16_t v) -> uint16_t {          // sprite stores RGB565 big-endian
+    uint16_t c = (uint16_t)((v >> 8) | (v << 8));
+    c = c - ((c >> 2) & 0x39E7);                   // each channel to 3/4
+    return (uint16_t)((c >> 8) | (c << 8));
+  };
+  for (int y = y0; y < y1; y++) {
+    uint16_t* row = buf + y * W;
+    if (y % 3 == 2) { for (int x = 0; x < W; x++) if (row[x]) row[x] = dim(row[x]); }
+    else { for (int x = 2; x < W; x += 3) if (row[x]) row[x] = dim(row[x]); }
   }
 }
 
@@ -299,19 +346,35 @@ void drawStatusBar(LGFX_Sprite& s, const Status& st) {
 void drawFace(LGFX_Sprite& s, const FaceFrame& f, const Overlay& ov) {
   s.fillScreen(BG);
   const FaceParams& p = f.p;
-  const float lift = (ov.caption && ov.caption[0]) ? -8 : 0;
-  const float ox = f.lookX, oy = f.lookY + f.breath + lift;
+  const bool cap = ov.caption && ov.caption[0];
+  const float lift = cap ? -10 : 0;
+  const float ox = f.lookX + f.jx, oy = f.lookY + f.breath + lift + f.jy;
+  const float k = f.pop;                         // whole face pops a little on a change
+  const float ex = EYE_DX * k, cx = W / 2 + ox, ey = EYE_Y + oy, my = MOUTH_Y + oy * 0.6f + (k - 1) * 20;
   const uint32_t col = p.eyeColor;
-
-  drawEye(s, p.eye[0], W / 2 - EYE_DX + ox, EYE_Y + oy, true, col, f.t);
-  drawEye(s, p.eye[1], W / 2 + EYE_DX + ox, EYE_Y + oy, false, col, f.t);
-  if (p.blush > 0.02f) {
-    uint32_t b = scale(PINK, 0.45f * p.blush);
-    s.fillEllipse(W / 2 - EYE_DX - 16 + ox * 0.5f, EYE_Y + 44 + oy, 17, 7, b);
-    s.fillEllipse(W / 2 + EYE_DX + 16 + ox * 0.5f, EYE_Y + 44 + oy, 17, 7, b);
+  // glow passes (wide and dim), then the core
+  const float grow[4] = {7, 4.5f, 2, 0};
+  const float gain[4] = {0.05f, 0.09f, 0.17f, 1};
+  for (int pass = 0; pass < 4; pass++) {
+    const float g = grow[pass];
+    const uint32_t c = scale(col, gain[pass]);
+    for (int i = 0; i < 2; i++) {
+      const float x = cx + (i ? ex : -ex);
+      eyeShape(s, p.eye[i], x, ey, i == 0, k, g, c, f.t);
+      brow(s, p.eye[i], x, ey, i == 0, k, g, c);
+    }
+    mouthShape(s, f, cx - ox * 0.5f, my, k, g, c);
+    sweatDrop(s, cx - ex - 28 * k, ey + 10, k, p.sweat, g, c);
+    blushLines(s, cx - ex - 22 * k, ey + 34 * k, k, p.blush, g, c);
+    blushLines(s, cx + ex + 22 * k, ey + 34 * k, k, p.blush, g, c);
+    tears(s, cx - ex, ey + 14 * k, k, p.tears, f.t, g, c);
+    tears(s, cx + ex, ey + 14 * k, k, p.tears, f.t + 430, g, c);
   }
-  drawMouth(s, f, W / 2 + ox * 0.5f, MOUTH_Y + oy * 0.6f, col);
-  drawExtras(s, f, ox, oy);
+  drawExtras(s, f, ox, oy, col);
+  if (f.glitch > 0) glitchBands(s, f.glitchSeed);
+#if FACE_LCD_GRID
+  lcdGrid(s, 0, H);
+#endif
 
   if (ov.recording) {
     int x = W / 2 - 26, y = 4;
@@ -348,9 +411,11 @@ void drawFace(LGFX_Sprite& s, const FaceFrame& f, const Overlay& ov) {
 void drawBoot(LGFX_Sprite& s, uint32_t t, float progress) {
   s.fillScreen(BG);
   // logo: two eyes + smile
-  float blink = (t % 2600) < 140 ? 0.15f : 1.0f;
-  s.fillSmoothRoundRect(W / 2 - 46, 44 + 24 * (1 - blink), 30, 48 * blink, 12 * blink, ACCENT);
-  s.fillSmoothRoundRect(W / 2 + 16, 44 + 24 * (1 - blink), 30, 48 * blink, 12 * blink, ACCENT);
+  float blink = (t % 2600) < 140 ? 0.2f : 1.0f;
+  for (int i = -1; i <= 1; i += 2) {
+    float h = 24 * blink;
+    s.fillSmoothRoundRect(W / 2 + i * 40 - 12, 62 - h / 2, 24, h, h < 24 ? h / 2 : 12, WHITE);
+  }
   font(s, F26);
   s.setTextDatum(textdatum_t::middle_center);
   s.setTextColor(TXT);

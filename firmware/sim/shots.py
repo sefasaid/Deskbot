@@ -39,11 +39,13 @@ def main():
     for p in sorted(src.glob("anim_*.rgb")):
         groups.setdefault(p.stem.rsplit("_", 1)[0], []).append(p)
     for name, frames in groups.items():
-        imgs = [device(load(p)).resize((420, 280), Image.LANCZOS) for p in frames]
-        imgs[0].save(dst / f"{name}.gif", save_all=True, append_images=imgs[1:], duration=40, loop=0, optimize=True)
+        step = 2 if len(frames) > 200 else 1          # keep long GIFs small: every other frame
+        imgs = [device(load(p)).resize((420, 280), Image.LANCZOS) for p in frames[::step]]
+        ms = (80 if name == "anim_bosta" else 40) * step
+        imgs[0].save(dst / f"{name}.gif", save_all=True, append_images=imgs[1:], duration=ms, loop=0, optimize=True)
     # contact sheet of emotions
     emo = [p for p in stills if p.stem.startswith("1")]
-    cols, tw, th = 4, W, H
+    cols, tw, th = 5, W, H
     rows = (len(emo) + cols - 1) // cols
     sheet = Image.new("RGB", (cols * (tw + 16) + 16, rows * (th + 40) + 16), (24, 26, 30))
     d = ImageDraw.Draw(sheet)
