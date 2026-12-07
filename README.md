@@ -150,7 +150,8 @@ upload over a cable before closing it up, and after that over Wi-Fi (OTA).
    the amp and battery in with double-sided tape. Keep the battery low so the robot doesn't tip over.
 4. Put the TP4056 on the platform in the base (USB-C in the slot at the back), and the switch in the slot on the left.
 5. Base with a button: seat the button in the square socket on the right with its legs facing in, fix it with hot glue.
-6. Push the base into the head and fix it from the back with 2 × M3×8. Add the legs, headphones or accessories.
+6. Press the head's wires (especially those from the top pin row) into the vertical channels on the side walls, and drop them into the body through the notches in its lip. The channel away from the board's USB-C end takes 6, 5, 4 and 7, 8; the one on the USB-C side (shallower) takes 3V3 and G.
+7. Push the base into the head and fix it from the back with 2 × M3×8. Add the legs, headphones or accessories.
 
 ---
 

@@ -136,7 +136,8 @@ Ekran, BOOT tuşu (GPIO0), hareket sensörü (I2C 48/47), RGB LED (GPIO38) ve pi
    çift taraflı bantla yerleştir. Pili tabana yakın koy (devrilmesin).
 4. TP4056'yı tabandaki platforma (USB-C arkadaki yuvaya), anahtarı soldaki yarığa yerleştir.
 5. Tuşlu tabanda: tuşu sağ yandaki kare yuvaya bacakları içe bakacak şekilde oturt, sıcak silikonla sabitle.
-6. Tabanı kafanın içine geçir, arkadan 2 adet M3×8 ile vidala. Bacakları, kulaklıkları ya da aksesuarları tak.
+6. Kafadaki kabloları (özellikle üst pin sırasından çıkanları) yan duvarlardaki dikey kanallara bastırarak yerleştir; aşağıda gövdenin dudağındaki çentiklerden içeri indir. Kartın USB-C ucundan uzaktaki kanal 6, 5, 4 ve 7, 8 için; USB-C tarafındaki (daha sığ) kanal 3V3 ve G için.
+7. Tabanı kafanın içine geçir, arkadan 2 adet M3×8 ile vidala. Bacakları, kulaklıkları ya da aksesuarları tak.
 
 ---
 

@@ -215,6 +215,18 @@ btn_z     = 10;    // button center height (from table)
 btn_y     = 0;     // button center front/back
 mic_z    = 10;
 
+// Cable channels: vertical C-clips on the inside of the head's side walls (behind the screen rails)
+// carry the wires from the board's top pin row down into the body; notches in the body lip let them through.
+cable_ch      = true;  // false = no channels/notches (as before)
+ch_y          = -7.9;  // channel centre front/back (between the rails and the side socket boss)
+ch_w          = 4.5;   // inside width (Y) — room for ~6 wires of ~1.2 mm
+ch_d          = 3.0;   // inside depth from the wall (X)
+ch_d_usb      = 1.6;   // shallower on the USB-C side so the connector slides past (one layer of wires)
+ch_fin        = 1.35;  // fin thickness (3 perimeters)
+ch_open       = 1.6;   // snap-in opening between the hooks (wire ~1.2 mm)
+ch_top        = 34;    // channel top (shell frame), above the board's top pin row
+notch_w       = 7.5;   // lip notch width (Y) for the wires to drop into the body
+
 // Back screws (M3x8, kendinden kılavuzlu: PLA'ya pilot deliğe vidalanır)
 screw_x       = 14;
 screw_z       = 2.5;   // kabuk alt kenarından
@@ -262,6 +274,11 @@ assert(screw_z - screw_clear_d/2 > 0.5 && screw_z + screw_clear_d/2 < lip_h - 0.
 assert((pillar_w - screw_pilot_d)/2 >= 2*extrusion_width, "vida sütunu duvarı ince");
 // ekran (aktif alan) kafanın tam ortasında: yatayda kart kaydırılarak, dikeyde face_z ile
 assert(abs(board_cx + lcd_off_x) < 0.001, "aktif alan yatayda ortalı değil");
+assert(!cable_ch || ch_y - ch_w/2 - ch_fin > y_front_in + board_edge_t + board_tol + rail_lip + 0.3, "kablo kanalı ekran rayına çarpar");
+assert(!cable_ch || ch_y + ch_w/2 + ch_fin < -(peg_r + 2.2) + 0.5, "kablo kanalı yan yuva çıkıntısına çarpar");
+assert(!cable_ch || ch_top < shell_h - ceil_t - rt_in, "kablo kanalı tavan yuvarlatmasına çarpar");
+assert(!cable_ch || inner_w/2 - (ch_d_usb + ch_fin) > abs(board_cx + usb_side*(board_len/2 + usb_over)) + 0.3, "USB tarafındaki kablo kanalı USB-C'nin yoluna giriyor");
+assert(!cable_ch || notch_w >= ch_w + 2*ch_fin, "dudak çentiği kanaldan dar");
 assert(abs(face_z - shell_h/2) < 0.001, "ekran dikeyde ortalı değil");
 assert(board_len + 2*(board_tol + rail_w) + 2*abs(board_cx) < inner_w, "ekran kartı kabuğa sığmıyor");
 assert(usb_over + board_tol < rail_w - 0.4, "USB-C kanalı rayı deliyor");
@@ -370,6 +387,28 @@ module board_rails() {
     }
 }
 
+// vertical C-channel on each inner side wall, opening faces the inside; 45° chamfered underside
+module ch_profile(xw, dep) {
+    hook = (ch_w - ch_open)/2;
+    for (sy = [-1, 1]) {
+        translate([xw - dep - embed, sy > 0 ? ch_y + ch_w/2 : ch_y - ch_w/2 - ch_fin]) square([dep + 2*embed, ch_fin]);   // fin
+        translate([xw - dep - embed, sy > 0 ? ch_y + ch_open/2 : ch_y - ch_w/2]) square([ch_fin, hook]);                 // hook
+    }
+}
+module cable_channels() {
+    z0 = lip_h + 0.5;
+    xw = inner_w/2;                    // wall inner face
+    for (s = [-1, 1]) let(dep = (s == usb_side ? ch_d_usb : ch_d) + ch_fin) mirror([s < 0 ? 1 : 0, 0, 0])
+        intersection() {
+            translate([0, 0, z0]) linear_extrude(ch_top - z0) ch_profile(xw, dep);
+            // 45° underside: the fins grow out of the wall
+            hull() {
+                translate([xw - embed, ch_y - ch_w, z0]) cube([2*embed, 2*ch_w, fudge]);
+                translate([xw - dep - 1, ch_y - ch_w, z0 + dep + 1]) cube([dep + 1 + 2*embed, 2*ch_w, ch_top - z0 - dep - 1]);
+            }
+        }
+}
+
 module speaker_ring() {
     translate([0, y_back_in - ring_h, face_z]) rotate([-90, 0, 0])
         difference() {
@@ -423,6 +462,7 @@ module shell() {
             speaker_ring();
             side_bosses();
             top_beam();
+            if (cable_ch) cable_channels();
         }
         // bezel recess
         yprism(-body_d/2 - 1, 1 + bezel_depth)
@@ -498,6 +538,10 @@ module base_full(talk_button = true) {   // false = hands-free version (no butto
             cube([body_w/2 - btn_skin - cav_w/2 + 1, btn_s + 2*btn_tol, btn_s + 2*btn_tol]);
         if (talk_button) translate([body_w/2 - btn_skin - fudge, btn_y, btn_z])
             rotate([90, 0, 90]) linear_extrude(btn_skin + 1) teardrop2d(btn_hole_d/2);
+        // lip notches under the head's cable channels
+        if (cable_ch) for (s = [-1, 1])
+            translate([s > 0 ? cav_w/2 - 1 : -lip_out_w/2 - 1, ch_y - notch_w/2, base_h])
+                cube([lip_out_w/2 - cav_w/2 + 2, notch_w, lip_h + 1]);
         // mic hole (front)
         translate([0, -body_d/2 - 1, mic_z]) rotate([-90, 0, 0])
             cylinder(d = mic_d, h = base_back_t + 2, $fn = 16);
