@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" font-family="ui-rounded, 'SF Pro Rounded', Nunito, system-ui, sans-serif" font-size="15">
+<rect width="1200" height="1500" fill="#f4f6f8"/>
+<text x="60.0" y="56.0" font-size="28" font-weight="750" fill="#16202a" text-anchor="start">DeskBot part pinouts</text>
+<text x="60.0" y="86.0" font-size="14.5" font-weight="400" fill="#3c4853" text-anchor="start">Every part's pins in their real order; the colour shows where the wire goes. Check against the labels on your module before soldering.</text>
+<rect x="40.0" y="120.0" width="540.0" height="330.0" rx="16" fill="#ffffff" stroke="#c6ced6" stroke-width="1.5" />
+<text x="60.0" y="152.0" font-size="17" font-weight="750" fill="#16202a" text-anchor="start">INMP441 microphone</text>
+<text x="60.0" y="174.0" font-size="13" font-weight="400" fill="#56636e" text-anchor="start">in the body</text>
+<circle cx="170.0" cy="290.0" r="88.0" fill="#1f4fb0" stroke="#163a85" stroke-width="2"/>
+<circle cx="170.0" cy="244.0" r="9.0" fill="#163a85" stroke="none" stroke-width="0"/>
+<text x="170.0" y="226.0" font-size="11" font-weight="700" fill="#cfe0ff" text-anchor="middle">INMP441</text>
+<circle cx="140.0" cy="272.0" r="10.0" fill="#1f6fd1" stroke="none" stroke-width="0"/>
+<circle cx="140.0" cy="272.0" r="3.4" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="124.0" y="277.0" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="end">SCK</text>
+<circle cx="140.0" cy="302.0" r="10.0" fill="#14955a" stroke="none" stroke-width="0"/>
+<circle cx="140.0" cy="302.0" r="3.4" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="124.0" y="307.0" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="end">WS</text>
+<circle cx="140.0" cy="332.0" r="10.0" fill="#1b1f24" stroke="#ffffff" stroke-width="2.5"/>
+<circle cx="140.0" cy="332.0" r="3.4" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="124.0" y="337.0" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="end">L/R</text>
+<circle cx="200.0" cy="272.0" r="10.0" fill="#1b1f24" stroke="#ffffff" stroke-width="2.5"/>
+<circle cx="200.0" cy="272.0" r="3.4" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="216.0" y="277.0" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="start">GND</text>
+<circle cx="200.0" cy="302.0" r="10.0" fill="#e8890c" stroke="none" stroke-width="0"/>
+<circle cx="200.0" cy="302.0" r="3.4" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="216.0" y="307.0" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="start">VDD</text>
+<circle cx="200.0" cy="332.0" r="10.0" fill="#c79a00" stroke="none" stroke-width="0"/>
+<circle cx="200.0" cy="332.0" r="3.4" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="216.0" y="337.0" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="start">SD</text>
+<text x="170.0" y="410.0" font-size="12.5" font-weight="400" fill="#56636e" text-anchor="middle">Mic port on the other face</text>
+<text x="320.0" y="220.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#1f6fd1" font-weight="800">●</tspan> <tspan font-weight="700">SCK</tspan>  →  board <tspan font-weight="800" fill="#1f6fd1">4</tspan></text>
+<text x="320.0" y="254.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#14955a" font-weight="800">●</tspan> <tspan font-weight="700">WS</tspan>  →  board <tspan font-weight="800" fill="#14955a">5</tspan></text>
+<text x="320.0" y="288.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#1b1f24" font-weight="800">●</tspan> <tspan font-weight="700">L/R</tspan>  →  board <tspan font-weight="800" fill="#1b1f24">G</tspan></text>
+<text x="320.0" y="322.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#1b1f24" font-weight="800">●</tspan> <tspan font-weight="700">GND</tspan>  →  board <tspan font-weight="800" fill="#1b1f24">G</tspan></text>
+<text x="320.0" y="356.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#e8890c" font-weight="800">●</tspan> <tspan font-weight="700">VDD</tspan>  →  board <tspan font-weight="800" fill="#e8890c">3V3</tspan></text>
+<text x="320.0" y="390.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#c79a00" font-weight="800">●</tspan> <tspan font-weight="700">SD</tspan>  →  board <tspan font-weight="800" fill="#c79a00">7</tspan></text>
+<rect x="620.0" y="120.0" width="540.0" height="330.0" rx="16" fill="#ffffff" stroke="#c6ced6" stroke-width="1.5" />
+<text x="640.0" y="152.0" font-size="17" font-weight="750" fill="#16202a" text-anchor="start">MAX98357A amplifier</text>
+<text x="640.0" y="174.0" font-size="13" font-weight="400" fill="#56636e" text-anchor="start">in the body</text>
+<rect x="660.0" y="205.0" width="250.0" height="170.0" rx="12" fill="#3d2f86" stroke="#2b2063" stroke-width="2" />
+<rect x="730.0" y="191.0" width="110.0" height="40.0" rx="6" fill="#2f9e5a" stroke="#20743f" stroke-width="2" />
+<circle cx="757.0" cy="211.0" r="11.0" fill="#c9cdd2" stroke="#8d96a0" stroke-width="2"/>
+<line x1="751" y1="211" x2="763" y2="211" stroke="#5f6870" stroke-width="2.5"/>
+<text x="757.0" y="251.0" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">+</text>
+<circle cx="813.0" cy="211.0" r="11.0" fill="#c9cdd2" stroke="#8d96a0" stroke-width="2"/>
+<line x1="807" y1="211" x2="819" y2="211" stroke="#5f6870" stroke-width="2.5"/>
+<text x="813.0" y="251.0" font-size="15" font-weight="800" fill="#ffffff" text-anchor="middle">−</text>
+<rect x="755.0" y="267.0" width="60.0" height="40.0" rx="4" fill="#1f1f24" stroke="none" stroke-width="1.5" />
+<text x="785.0" y="292.0" font-size="9" font-weight="400" fill="#9aa4ae" text-anchor="middle">MAX98357</text>
+<circle cx="682.0" cy="353.0" r="10.0" fill="#14955a" stroke="none" stroke-width="0"/>
+<circle cx="682.0" cy="353.0" r="3.4" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="682.0" y="335.0" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">LRC</text>
+<circle cx="716.3" cy="353.0" r="10.0" fill="#1f6fd1" stroke="none" stroke-width="0"/>
+<circle cx="716.3" cy="353.0" r="3.4" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="716.3" y="335.0" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">BCLK</text>
+<circle cx="750.6" cy="353.0" r="10.0" fill="#8a3fd1" stroke="none" stroke-width="0"/>
+<circle cx="750.6" cy="353.0" r="3.4" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="750.6" y="335.0" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">DIN</text>
+<circle cx="784.9" cy="353.0" r="8.0" fill="#c9a13b" stroke="none" stroke-width="0"/>
+<circle cx="784.9" cy="353.0" r="3.4" fill="#2a2f35" stroke="none" stroke-width="0"/>
+<text x="784.9" y="335.0" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">GAIN</text>
+<circle cx="819.2" cy="353.0" r="8.0" fill="#c9a13b" stroke="none" stroke-width="0"/>
+<circle cx="819.2" cy="353.0" r="3.4" fill="#2a2f35" stroke="none" stroke-width="0"/>
+<text x="819.2" y="335.0" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">SD</text>
+<circle cx="853.5" cy="353.0" r="10.0" fill="#1b1f24" stroke="#ffffff" stroke-width="2.5"/>
+<circle cx="853.5" cy="353.0" r="3.4" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="853.5" y="335.0" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">GND</text>
+<circle cx="887.8" cy="353.0" r="10.0" fill="#d7261e" stroke="none" stroke-width="0"/>
+<circle cx="887.8" cy="353.0" r="3.4" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="887.8" y="335.0" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">Vin</text>
+<text x="935.0" y="205.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#14955a" font-weight="800">●</tspan> <tspan font-weight="700">LRC</tspan>  →  board 5</text>
+<text x="935.0" y="235.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#1f6fd1" font-weight="800">●</tspan> <tspan font-weight="700">BCLK</tspan>  →  board 4</text>
+<text x="935.0" y="265.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#8a3fd1" font-weight="800">●</tspan> <tspan font-weight="700">DIN</tspan>  →  board 6</text>
+<text x="935.0" y="295.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#b9c1c9" font-weight="800">●</tspan> <tspan font-weight="700">GAIN</tspan>  →  unused</text>
+<text x="935.0" y="325.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#b9c1c9" font-weight="800">●</tspan> <tspan font-weight="700">SD</tspan>  →  unused</text>
+<text x="935.0" y="355.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#1b1f24" font-weight="800">●</tspan> <tspan font-weight="700">GND</tspan>  →  board G</text>
+<text x="935.0" y="385.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#d7261e" font-weight="800">●</tspan> <tspan font-weight="700">Vin</tspan>  →  board BAT</text>
+<text x="935.0" y="415.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#0f8a8a" font-weight="800">●</tspan> <tspan font-weight="700">+ / −</tspan>  →  speaker</text>
+<rect x="40.0" y="480.0" width="540.0" height="330.0" rx="16" fill="#ffffff" stroke="#c6ced6" stroke-width="1.5" />
+<text x="60.0" y="512.0" font-size="17" font-weight="750" fill="#16202a" text-anchor="start">TP4056 charger (protected, USB-C)</text>
+<text x="60.0" y="534.0" font-size="13" font-weight="400" fill="#56636e" text-anchor="start">in the body</text>
+<rect x="90.0" y="570.0" width="250.0" height="160.0" rx="10" fill="#1f5fc4" stroke="#154a9c" stroke-width="2" />
+<rect x="78.0" y="622.0" width="46.0" height="56.0" rx="10" fill="#c9cdd2" stroke="#8d96a0" stroke-width="2" />
+<rect x="76.0" y="640.0" width="8.0" height="20.0" rx="3" fill="#6f7882" stroke="none" stroke-width="1.5" />
+<rect x="170.0" y="625.0" width="44.0" height="50.0" rx="4" fill="#1f1f24" stroke="none" stroke-width="1.5" />
+<text x="192.0" y="690.0" font-size="10" font-weight="700" fill="#cfe0ff" text-anchor="middle">TP4056</text>
+<rect x="230.0" y="632.0" width="30.0" height="36.0" rx="3" fill="#1f1f24" stroke="none" stroke-width="1.5" />
+<circle cx="150.0" cy="592.0" r="6.0" fill="#ff4a4a" stroke="none" stroke-width="0"/>
+<circle cx="150.0" cy="708.0" r="6.0" fill="#4aa8ff" stroke="none" stroke-width="0"/>
+<rect x="307.0" y="587.0" width="22.0" height="18.0" rx="4" fill="#e0457b" stroke="none" stroke-width="2.5" />
+<circle cx="318.0" cy="596.0" r="3.5" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="298.0" y="601.0" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="end">OUT+</text>
+<rect x="307.0" y="623.0" width="22.0" height="18.0" rx="4" fill="#d7261e" stroke="none" stroke-width="2.5" />
+<circle cx="318.0" cy="632.0" r="3.5" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="298.0" y="637.0" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="end">B+</text>
+<rect x="307.0" y="659.0" width="22.0" height="18.0" rx="4" fill="#1b1f24" stroke="#ffffff" stroke-width="2.5" />
+<circle cx="318.0" cy="668.0" r="3.5" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="298.0" y="673.0" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="end">B−</text>
+<rect x="307.0" y="695.0" width="22.0" height="18.0" rx="4" fill="#1b1f24" stroke="#ffffff" stroke-width="2.5" />
+<circle cx="318.0" cy="704.0" r="3.5" fill="#f4f6f8" stroke="none" stroke-width="0"/>
+<text x="298.0" y="709.0" font-size="12.5" font-weight="700" fill="#ffffff" text-anchor="end">OUT−</text>
+<text x="70.0" y="770.0" font-size="12.5" font-weight="400" fill="#56636e" text-anchor="start">USB-C: charging port (back of the body)</text>
+<text x="70.0" y="790.0" font-size="12.5" font-weight="400" fill="#56636e" text-anchor="start">red: charging, green/blue: full</text>
+<text x="370.0" y="601.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#e0457b" font-weight="800">●</tspan> <tspan font-weight="700">OUT+</tspan>  →  switch middle</text>
+<text x="370.0" y="637.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#d7261e" font-weight="800">●</tspan> <tspan font-weight="700">B+</tspan>  →  LiPo (+)</text>
+<text x="370.0" y="673.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#1b1f24" font-weight="800">●</tspan> <tspan font-weight="700">B−</tspan>  →  LiPo (−)</text>
+<text x="370.0" y="709.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#1b1f24" font-weight="800">●</tspan> <tspan font-weight="700">OUT−</tspan>  →  board G</text>
+<rect x="620.0" y="480.0" width="540.0" height="330.0" rx="16" fill="#ffffff" stroke="#c6ced6" stroke-width="1.5" />
+<text x="640.0" y="512.0" font-size="17" font-weight="750" fill="#16202a" text-anchor="start">SS-12D00 switch</text>
+<text x="640.0" y="534.0" font-size="13" font-weight="400" fill="#56636e" text-anchor="start">in the body</text>
+<rect x="680.0" y="600.0" width="120.0" height="44.0" rx="4" fill="#2b2f35" stroke="none" stroke-width="1.5" />
+<rect x="720.0" y="582.0" width="22.0" height="20.0" rx="3" fill="#1b1d21" stroke="none" stroke-width="1.5" />
+<rect x="696.0" y="644.0" width="8.0" height="26.0" rx="2" fill="#c9cdd2" stroke="#8d96a0" stroke-width="1" />
+<circle cx="700.0" cy="674.0" r="8.0" fill="#d7261e" stroke="none" stroke-width="2"/>
+<rect x="736.0" y="644.0" width="8.0" height="26.0" rx="2" fill="#c9cdd2" stroke="#8d96a0" stroke-width="1" />
+<circle cx="740.0" cy="674.0" r="8.0" fill="#e0457b" stroke="none" stroke-width="2"/>
+<rect x="776.0" y="644.0" width="8.0" height="26.0" rx="2" fill="#c9cdd2" stroke="#8d96a0" stroke-width="1" />
+<text x="700.0" y="706.0" font-size="12.5" font-weight="400" fill="#56636e" text-anchor="middle">side</text>
+<text x="740.0" y="706.0" font-size="12.5" font-weight="400" fill="#56636e" text-anchor="middle">middle</text>
+<text x="780.0" y="706.0" font-size="12.5" font-weight="400" fill="#56636e" text-anchor="middle">side</text>
+<text x="860.0" y="595.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#e0457b" font-weight="800">●</tspan> <tspan font-weight="700">middle</tspan>  →  TP4056 OUT+</text>
+<text x="860.0" y="629.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#d7261e" font-weight="800">●</tspan> <tspan font-weight="700">side</tspan>  →  board BAT + amp VIN</text>
+<text x="860.0" y="663.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#b9c1c9" font-weight="800">●</tspan> <tspan font-weight="700">other side</tspan>  →  unused</text>
+<text x="660.0" y="770.0" font-size="13" font-weight="400" fill="#56636e" text-anchor="start">One side leg stays unconnected.</text>
+<rect x="40.0" y="840.0" width="540.0" height="250.0" rx="16" fill="#ffffff" stroke="#c6ced6" stroke-width="1.5" />
+<text x="60.0" y="872.0" font-size="17" font-weight="750" fill="#16202a" text-anchor="start">LiPo battery 3.7 V</text>
+<text x="60.0" y="894.0" font-size="13" font-weight="400" fill="#56636e" text-anchor="start">in the body</text>
+<rect x="160.0" y="920.0" width="200.0" height="120.0" rx="10" fill="#c4c8cd" stroke="#9aa3ab" stroke-width="2" />
+<rect x="160.0" y="920.0" width="30.0" height="120.0" rx="6" fill="#e7b83a" stroke="none" stroke-width="1.5" />
+<text x="275.0" y="975.0" font-size="18" font-weight="800" fill="#5b636b" text-anchor="middle">LiPo</text>
+<text x="275.0" y="998.0" font-size="13" font-weight="400" fill="#5b636b" text-anchor="middle">3,7 V</text>
+<polyline points="170.0,960.0 110.0,960.0" fill="none" stroke="#d7261e" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="170.0,1000.0 110.0,1000.0" fill="none" stroke="#1b1f24" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="140.0" y="952.0" font-size="16" font-weight="800" fill="#d7261e" text-anchor="middle">+</text>
+<text x="140.0" y="992.0" font-size="16" font-weight="800" fill="#1b1f24" text-anchor="middle">−</text>
+<text x="390.0" y="940.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#d7261e" font-weight="800">●</tspan> <tspan font-weight="700">+</tspan>  →  TP4056 B+</text>
+<text x="390.0" y="974.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#1b1f24" font-weight="800">●</tspan> <tspan font-weight="700">−</tspan>  →  TP4056 B−</text>
+<text x="60.0" y="1070.0" font-size="13" font-weight="400" fill="#56636e" text-anchor="start">Red wire (+), black (−). Cut off the plug and strip the ends.</text>
+<rect x="620.0" y="840.0" width="540.0" height="250.0" rx="16" fill="#ffffff" stroke="#c6ced6" stroke-width="1.5" />
+<text x="640.0" y="872.0" font-size="17" font-weight="750" fill="#16202a" text-anchor="start">Speaker 28 mm 8 Ω</text>
+<text x="640.0" y="894.0" font-size="13" font-weight="400" fill="#56636e" text-anchor="start">in the body</text>
+<circle cx="740.0" cy="980.0" r="46.0" fill="#2b2f35" stroke="none" stroke-width="0"/>
+<circle cx="740.0" cy="980.0" r="34.0" fill="#454b53" stroke="none" stroke-width="0"/>
+<circle cx="740.0" cy="980.0" r="12.0" fill="#2b2f35" stroke="none" stroke-width="0"/>
+<polyline points="730.0,934.0 730.0,910.0 700.0,910.0" fill="none" stroke="#0f8a8a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="750.0,934.0 750.0,910.0 780.0,910.0" fill="none" stroke="#0f8a8a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="840.0" y="965.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#0f8a8a" font-weight="800">●</tspan> <tspan font-weight="700">both ends</tspan>  →  amp +, amp −</text>
+<text x="840.0" y="1000.0" font-size="13" font-weight="400" fill="#56636e" text-anchor="start">No polarity; the two ends go to the amp's + and − screw terminal.</text>
+<rect x="40.0" y="1120.0" width="1120.0" height="200.0" rx="16" fill="#ffffff" stroke="#c6ced6" stroke-width="1.5" />
+<text x="60.0" y="1152.0" font-size="17" font-weight="750" fill="#16202a" text-anchor="start">Talk button 6×6 (optional)</text>
+<text x="60.0" y="1174.0" font-size="13" font-weight="400" fill="#56636e" text-anchor="start">in the body</text>
+<rect x="110.0" y="1210.0" width="60.0" height="60.0" rx="6" fill="#2b2f35" stroke="none" stroke-width="1.5" />
+<circle cx="140.0" cy="1240.0" r="16.0" fill="#14161a" stroke="none" stroke-width="0"/>
+<rect x="115.0" y="1200.0" width="6.0" height="10.0" rx="1" fill="#c9cdd2" stroke="none" stroke-width="1.5" />
+<circle cx="118.0" cy="1200.0" r="7.0" fill="#1b1f24" stroke="#ffffff" stroke-width="2"/>
+<rect x="159.0" y="1200.0" width="6.0" height="10.0" rx="1" fill="#c9cdd2" stroke="none" stroke-width="1.5" />
+<rect x="115.0" y="1270.0" width="6.0" height="10.0" rx="1" fill="#c9cdd2" stroke="none" stroke-width="1.5" />
+<rect x="159.0" y="1270.0" width="6.0" height="10.0" rx="1" fill="#c9cdd2" stroke="none" stroke-width="1.5" />
+<circle cx="162.0" cy="1280.0" r="7.0" fill="#7a8691" stroke="none" stroke-width="2"/>
+<text x="240.0" y="1220.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#7a8691" font-weight="800">●</tspan> <tspan font-weight="700">bottom-right leg</tspan>  →  board 8</text>
+<text x="240.0" y="1254.0" font-size="14" fill="#16202a" text-anchor="start"><tspan fill="#1b1f24" font-weight="800">●</tspan> <tspan font-weight="700">top-left leg</tspan>  →  board G</text>
+<text x="240.0" y="1290.0" font-size="13" font-weight="400" fill="#56636e" text-anchor="start">Use two diagonal legs; legs side by side are joined inside.</text>
+<text x="60.0" y="1370.0" font-size="14" font-weight="400" fill="#3c4853" text-anchor="start">• Change: the robot runs from the TP4056's OUT+/OUT−; the battery goes only to B+/B−, so the module's over-discharge protection stays in the loop.</text>
+<text x="60.0" y="1396.0" font-size="14" font-weight="400" fill="#3c4853" text-anchor="start">• Pins 4, 5 and G take more than one wire; solder them together. The mic goes to 3V3, the amp to BAT.</text>
+<text x="60.0" y="1422.0" font-size="14" font-weight="400" fill="#3c4853" text-anchor="start">• Leave 8–10 cm of wire between the head (board) and the body (everything else).</text>
+</svg>

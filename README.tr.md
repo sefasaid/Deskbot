@@ -104,7 +104,11 @@ ve ekranın kart kenarlarına uzaklığı (çizim: 1,00 / 2,93 mm). Farklıysa `
 
 ## Kablolama ve güç
 
-![Bağlantı şeması](docs/img/wiring.svg)
+![Genel bağlantı haritası](docs/img/wiring-all.svg)
+
+![Kart pinleri](docs/img/wiring.svg)
+
+![Parça pinleri](docs/img/parts.svg)
 
 Ekran, BOOT tuşu (GPIO0), hareket sensörü (I2C 48/47), RGB LED (GPIO38) ve pil ölçümü (GPIO1) kartın üstünde; kablo gerekmez.
 
@@ -119,7 +123,7 @@ Ekran, BOOT tuşu (GPIO0), hareket sensörü (I2C 48/47), RGB LED (GPIO38) ve pi
 | BAT | – | VIN (SD/GAIN boş) |
 | IO8 | konuşma tuşu → GND (isteğe bağlı) | |
 
-**Güç:** LiPo (+) → sürgülü anahtar → kartın **BAT** pini; LiPo (−) → GND. TP4056'nın B+/B− uçları da pile.
+**Güç:** LiPo (+) → TP4056 **B+**, LiPo (−) → TP4056 **B−**. TP4056 **OUT+** → sürgülü anahtarın orta bacağı → yan bacak → kartın **BAT** pini; TP4056 **OUT−** → kartın **G** pini. Robot OUT uçlarından beslendiği için modülün aşırı deşarj koruması devrede kalır.
 Şarj, tabanın arkasındaki TP4056 USB-C girişinden. Kartın kendi USB-C'si gövdenin içinde kalır: ilk yükleme kart takılmadan
 önce kabloyla, sonrası kablosuz (OTA).
 

@@ -30,8 +30,8 @@
 // Design decisions:
 //   - Ekran kartı yatay (landscape) durur; USB-C'si +X ucunda kalır ve içeride
 //     kapalıdır. Programlama kart takılmadan önce yapılır, sonra OTA (WiFi) ile.
-//     Şarj, ayrı TP4056 Type-C modülüyle arkadaki USB-C yuvasından olur; pil, anahtar
-//     üzerinden kartın BAT pinine gider (kartın kendi şarj devresi kullanılmaz, USB'si içeride).
+//     Şarj, ayrı TP4056 Type-C modülüyle arkadaki USB-C yuvasından olur; pil TP4056'nın B+/B-
+//     ucuna, OUT+ anahtar üzerinden kartın BAT pinine gider (kartın kendi şarj devresi kullanılmaz, USB'si içeride).
 //   - S3-1.47B ölçüleri Waveshare mekanik çiziminden (2026-02-04): PCB 36.37x20.32,
 //     toplam kalınlık 7.55, aktif alan 32.35x17.39 (USB'nin ters yönüne ~0.97 kaymış),
 //     4x M2 delik 32.00x16.32 aralıklı (arkada muhtemel somun/çıkıntı → raylarda boşluk).

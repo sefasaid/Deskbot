@@ -117,7 +117,11 @@ flat top of the head (±20 × ±16 mm). The headphone band crosses the top of th
 
 ## Wiring and power
 
-![Wiring diagram](docs/img/wiring-en.svg)
+![Wiring map](docs/img/wiring-all-en.svg)
+
+![Board pins](docs/img/wiring-en.svg)
+
+![Part pinouts](docs/img/parts-en.svg)
 
 The screen, BOOT button (GPIO0), IMU (I2C 48/47), RGB LED (GPIO38) and battery sense (GPIO1) are on the board; no wires.
 
@@ -132,7 +136,7 @@ The screen, BOOT button (GPIO0), IMU (I2C 48/47), RGB LED (GPIO38) and battery s
 | BAT | – | VIN (SD/GAIN unconnected) |
 | IO8 | talk button → GND (optional) | |
 
-**Power:** LiPo (+) → slide switch → the board's **BAT** pin; LiPo (−) → GND. The TP4056's B+/B− also go to the battery.
+**Power:** LiPo (+) → TP4056 **B+**, LiPo (−) → TP4056 **B−**. TP4056 **OUT+** → slide switch middle leg → side leg → the board's **BAT** pin; TP4056 **OUT−** → the board's **G** pin. Running the robot from OUT keeps the module's over-discharge protection in the loop.
 Charge through the TP4056's USB-C port at the back of the base. The board's own USB-C stays inside the body: do the first
 upload over a cable before closing it up, and after that over Wi-Fi (OTA).
 

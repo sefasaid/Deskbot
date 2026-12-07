@@ -9,7 +9,7 @@
 <polyline points="480.1,317.8 480.1,202.0 331.0,202.0" fill="none" stroke="#1f6fd1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="321" y="207" text-anchor="end" fill="#16202a"><tspan font-weight="750" fill="#1f6fd1">4</tspan>  →  Mic SCK + Amp BCLK</text>
 <polyline points="657.9,317.8 657.9,270.0 868.2,270.0" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="878.18" y="275" text-anchor="start" fill="#16202a"><tspan font-weight="750" fill="#1b1f24">G</tspan>  →  Mic GND and L/R, Amp GND</text>
+<text x="878.18" y="275" text-anchor="start" fill="#16202a"><tspan font-weight="750" fill="#1b1f24">G</tspan>  →  Mic GND and L/R</text>
 <polyline points="622.3,317.8 622.3,236.0 868.2,236.0" fill="none" stroke="#e8890c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="878.18" y="241" text-anchor="start" fill="#16202a"><tspan font-weight="750" fill="#e8890c">3V3</tspan>  →  Mic VDD</text>
 <polyline points="409.0,566.7 409.0,614.5 331.0,614.5" fill="none" stroke="#c79a00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
@@ -19,7 +19,7 @@
 <polyline points="622.3,566.7 622.3,614.5 868.2,614.5" fill="none" stroke="#d7261e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
 <text x="878.18" y="619.48" text-anchor="start" fill="#16202a"><tspan font-weight="750" fill="#d7261e">BAT</tspan>  →  Switch + Amp VIN</text>
 <polyline points="586.8,566.7 586.8,648.5 868.2,648.5" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<text x="878.18" y="653.48" text-anchor="start" fill="#16202a"><tspan font-weight="750" fill="#1b1f24">G</tspan>  →  Battery (−) + TP4056 B−</text>
+<text x="878.18" y="653.48" text-anchor="start" fill="#16202a"><tspan font-weight="750" fill="#1b1f24">G</tspan>  →  Amp GND, TP4056 OUT−, button</text>
 <rect x="728.2" y="379.7" width="148.4" height="125.2" rx="16" fill="#c9cdd2" stroke="#8d96a0" stroke-width="2"/>
 <rect x="857.0" y="405.8" width="16.8" height="72.8" rx="5" fill="#6f7882"/>
 <rect x="345" y="300" width="509.2" height="284.5" rx="20" fill="#1d2126" stroke="#0d0f12" stroke-width="2"/>
@@ -103,14 +103,14 @@
 <text x="460" y="902" font-weight="700" fill="#16202a">DIN</text><text x="520" y="902" fill="#3c4853">← board <tspan font-weight="750" fill="#8a3fd1">6</tspan></text>
 <text x="436" y="932" font-size="13.5" fill="#56636e">SD, GAIN: unconnected</text>
 <text x="436" y="956" font-size="13.5" fill="#56636e">+ / − → Speaker (8 Ω)</text>
-<rect x="780" y="720" width="360" height="236" rx="14" fill="#fff7e0" stroke="#9aa6b1" stroke-width="1.5"/>
+<rect x="780" y="720" width="390" height="236" rx="14" fill="#fff7e0" stroke="#9aa6b1" stroke-width="1.5"/>
 <text x="796" y="750" font-weight="750" fill="#16202a">Power</text>
-<circle cx="804" cy="777" r="7" fill="#d7261e"/><text x="820" y="782" font-size="14" fill="#16202a">Battery (+) → switch middle leg</text>
-<circle cx="804" cy="807" r="7" fill="#d7261e"/><text x="820" y="812" font-size="14" fill="#16202a">Switch side leg → board BAT</text>
-<circle cx="804" cy="837" r="7" fill="#1b1f24"/><text x="820" y="842" font-size="14" fill="#16202a">Battery (−) → board G</text>
-<circle cx="804" cy="867" r="7" fill="#d7261e"/><text x="820" y="872" font-size="14" fill="#16202a">TP4056 B+ → battery (+),  B− → battery (−)</text>
-<circle cx="804" cy="897" r="7" fill="#9aa6b1"/><text x="820" y="902" font-size="14" fill="#16202a">TP4056 OUT+/OUT−: unconnected</text>
-<circle cx="804" cy="927" r="7" fill="#7a8691"/><text x="820" y="932" font-size="14" fill="#16202a">Talk button: board 8 ↔ board G</text>
+<circle cx="804" cy="777" r="7" fill="#d7261e"/><text x="820" y="782" font-size="14" fill="#16202a">Battery (+) → TP4056 B+,  battery (−) → TP4056 B−</text>
+<circle cx="804" cy="807" r="7" fill="#e0457b"/><text x="820" y="812" font-size="14" fill="#16202a">TP4056 OUT+ → switch middle leg</text>
+<circle cx="804" cy="837" r="7" fill="#d7261e"/><text x="820" y="842" font-size="14" fill="#16202a">Switch side leg → board BAT</text>
+<circle cx="804" cy="867" r="7" fill="#1b1f24"/><text x="820" y="872" font-size="14" fill="#16202a">TP4056 OUT− → board G</text>
+<circle cx="804" cy="897" r="7" fill="#9aa6b1"/><text x="820" y="902" font-size="14" fill="#16202a">Switch other side leg: unconnected</text>
+<circle cx="804" cy="927" r="7" fill="#7a8691"/><text x="820" y="932" font-size="14" fill="#16202a">Talk button: board 8 ↔ board G (diagonal legs)</text>
 <text x="60" y="1040" font-size="14" fill="#3c4853">• Where a pin takes two or more wires, solder them together (4, 5, G).</text>
 <text x="60" y="1064" font-size="14" fill="#3c4853">• The mic goes to 3V3, the amp to BAT. Don't swap them: BAT goes up to 4.2 V.</text>
 <text x="60" y="1088" font-size="14" fill="#3c4853">• Leave 8–10 cm of wire between head and body. Flash the firmware over USB before closing the case.</text>
