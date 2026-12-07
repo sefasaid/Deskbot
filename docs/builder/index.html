@@ -48,6 +48,17 @@ h1{font:700 clamp(34px,3.2vw,46px)/1 var(--display);letter-spacing:-.02em;margin
 .faces button{border:2px solid transparent;background:#000;border-radius:8px;padding:0;cursor:pointer;aspect-ratio:320/172;overflow:hidden}
 .faces button canvas{width:100%;height:100%;display:block}
 .faces button[aria-pressed=true]{border-color:var(--accent)}
+.cols{display:grid;gap:10px}
+.crow{display:grid;grid-template-columns:86px 1fr;align-items:center;gap:8px}
+.crow>span{font-size:14px;color:var(--muted)}
+.pal{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.pal button,.pal label{width:24px;height:24px;border-radius:50%;border:0;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);position:relative}
+.pal button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.pal button:focus-visible,.pal label:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+.pal label{background:conic-gradient(#f44,#fd3,#4d4,#3cf,#55f,#e4e,#f44);overflow:hidden}
+.pal label[data-on=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ink)}
+.pal input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;border:0;padding:0}
+.files li .sw{display:inline-block;vertical-align:-1px;margin-right:7px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .small{font-size:13px;color:var(--muted)}
 .small a{color:inherit}
@@ -83,6 +94,9 @@ h1{font:700 clamp(34px,3.2vw,46px)/1 var(--display);letter-spacing:-.02em;margin
     <div class="grp"><b data-t="ears">Kulaklık</b><div class="seg" id="c-ear"></div></div>
     <div class="grp"><b data-t="top">Tepe aksesuarı</b><div class="chips" id="c-acc"></div><p class="note" id="c-note" aria-live="polite"></p></div>
     <div class="grp"><b data-t="button">Konuşma tuşu</b><div class="seg" id="c-btn"></div></div>
+    <div class="grp"><b data-t="colors">Renkler</b><div class="cols" id="c-cols"></div>
+      <div class="row"><button type="button" class="btn ghost" id="c-reset" data-t="reset">Renkleri sıfırla</button>
+      <span class="small" data-t="colnote">Filament rengini seç; dosya listesinde de görünür.</span></div></div>
     <div class="grp"><b data-t="face">Yüz ifadesi</b><div class="faces" id="c-face"></div>
       <div class="row"><button type="button" class="btn ghost" id="c-talk" aria-pressed="false" data-t="talk">Konuştur</button>
       <span class="small" id="packNote"></span></div></div>
@@ -113,14 +127,14 @@ const ACC=[
 ];
 const TXT={
  tr:{},
- en:{parts:"Parts",designer:"Face designer",loading:"Loading the parts…",drag:"Drag to turn",title:"Dress up your DeskBot",lead:"Pick parts and they snap onto the robot; the files to print appear below.",legs:"Legs",ears:"Headphones",top:"Top accessory",button:"Talk button",face:"Expression",talk:"Make it talk",files:"Files to print",copy:"Copy list",all:"All files on GitHub"},
+ en:{parts:"Parts",designer:"Face designer",loading:"Loading the parts…",drag:"Drag to turn",title:"Dress up your DeskBot",lead:"Pick parts and they snap onto the robot; the files to print appear below.",legs:"Legs",ears:"Headphones",top:"Top accessory",button:"Talk button",face:"Expression",talk:"Make it talk",files:"Files to print",copy:"Copy list",all:"All files on GitHub",colors:"Colours",reset:"Reset colours",colnote:"Pick a filament colour; it shows in the file list too."},
 };
 document.querySelectorAll("[data-t]").forEach(e=>TXT.tr[e.dataset.t]=e.textContent);
 const UI={stand:["Ayakta","Standing"],sit:["Oturan","Sitting"],band:["Bantlı","With band"],cups:["Bantsız","Cups only"],noear:["Yok","None"],
  none:["Boş","None"],nobtn:["Yok, adıyla çağır","No, call it by name"],btn:["Var (sağ yan)","Yes (right side)"],
  n1:["Bant tepeden geçtiği için şapkayla birlikte takılmaz; bandı çıkardım, kulaklıklar yerinde.","The band crosses the top, so it can't go with a hat. I took it off; the cups stay."],
  n2:["Bant için tepe boş olmalı; aksesuarı çıkardım.","The band needs a clear top, so I took the accessory off."],
- x2:["2 adet","×2"],plate:["tek tabla","one plate"],copied:["Kopyalandı","Copied"],fail:["Kopyalanamadı","Copy failed"],
+ x2:["2 adet","×2"],plate:["tek tabla","one plate"],copied:["Kopyalandı","Copied"],fail:["Kopyalanamadı","Copy failed"],custom:["Özel renk","Custom colour"],
  pack:["Ekranda tasarımcıda yaptığın yüz var.","The screen shows the face you made in the designer."],
  fail3d:["3B görünüm bu tarayıcıda açılamadı. Seçimler ve dosya listesi yine çalışır.","3D view couldn't start in this browser. Options and the file list still work."]};
 const NAMES={tr:{neutral:"normal",happy:"mutlu",laugh:"kahkaha",sad:"üzgün",angry:"kızgın",surprised:"şaşkın",love:"aşık",sleepy:"uykulu",thinking:"düşünceli",listening:"dinliyor",confused:"kafası karışık",wink:"göz kırpma",scared:"korkmuş",excited:"heyecanlı",dizzy:"başı dönmüş",smug:"sinsi",shy:"utangaç",crying:"ağlıyor",bored:"sıkılmış",dead:"bayılmış"}};
@@ -129,6 +143,18 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const $=id=>document.getElementById(id);
 const S={legs:"stand",ear:"band",acc:null,face:"happy",talk:false,btn:"0"};
 let note="";
+// filament colours: one per printed group, the accessory per accessory
+const PAL=[["#f2f2ef",["beyaz","white"]],["#b4b9c0",["gri","grey"]],["#232428",["siyah","black"]],["#c0392b",["kırmızı","red"]],["#ff7a2f",["turuncu","orange"]],["#ffd32a",["sarı","yellow"]],["#3fbf6a",["yeşil","green"]],["#2e86de",["mavi","blue"]],["#1f3a68",["lacivert","navy"]],["#8e5bd6",["mor","purple"]],["#e87aa4",["pembe","pink"]],["#7a4a2a",["kahverengi","brown"]],["#d4a017",["altın","gold"]]];
+const CDEF={head:"#b4b9c0",body:"#232428",legs:"#232428",ears:"#232428"};
+const GL={head:["Kafa","Head"],body:["Gövde","Body"],legs:["Bacaklar","Legs"],ears:["Kulaklık","Headphones"],acc:["Aksesuar","Accessory"]};
+const COL={...CDEF,acc:{}};
+try{const s=JSON.parse(localStorage.getItem("deskbot-colors-v1"));if(s){for(const k in CDEF)if(/^#[0-9a-f]{6}$/i.test(s[k]||""))COL[k]=s[k];if(s.acc&&typeof s.acc==="object")for(const k in s.acc)if(/^#[0-9a-f]{6}$/i.test(s.acc[k]))COL.acc[k]=s.acc[k]}}catch(e){}
+let colVer=0;
+function colOf(g){if(g==="acc"){const a=ACC.find(x=>x.id===S.acc);return a?(COL.acc[a.id]||a.c):null}return COL[g]}
+function accColor(id){const a=ACC.find(x=>x.id===id);return COL.acc[id]||(a?a.c:"#888888")}
+function colName(h){const p=PAL.find(x=>x[0]===h.toLowerCase());return p?t(p[1]):h}
+function setCol(g,h){h=h.toLowerCase();if(g==="acc"){if(!S.acc)return;COL.acc[S.acc]=h}else COL[g]=h;colVer++;
+ try{localStorage.setItem("deskbot-colors-v1",JSON.stringify(COL))}catch(e){}render()}
 // a face pack made in the designer (same site, same storage)
 let PACK=null;try{const p=JSON.parse(localStorage.getItem("deskbot-face-v1"));if(p&&p.faces&&(Object.keys(p.faces).length||p.color))PACK=p}catch(e){}
 function facePreset(id){return PACK&&PACK.faces[id]?PACK.faces[id]:builtin(id)}
@@ -137,14 +163,14 @@ function set(p){Object.assign(S,p);note="";
  if(p.acc&&S.ear==="band"){S.ear="cups";note=t(UI.n1)}else if(p.ear==="band"&&S.acc){S.acc=null;note=t(UI.n2)}
  render()}
 function files(){
- const f=[["body/body-shell.stl",""],[S.btn==="1"?"body/body-base.stl":"body/body-base_no_button.stl",""]];
- f.push(S.legs==="sit"?["legs/sitting/sitting-plate.stl",t(UI.plate)]:["legs/standing/standing-plate.stl",t(UI.plate)]);
- if(S.ear==="band")f.push(["accessories/01-headphones/headphones-plate.stl",t(UI.plate)]);
- else if(S.ear==="cups")f.push(["accessories/01-headphones/headphones-cup.stl",t(UI.x2)]);
- else f.push(["body/body-plug_side.stl",t(UI.x2)]);
+ const f=[["body/body-shell.stl","","head"],[S.btn==="1"?"body/body-base.stl":"body/body-base_no_button.stl","","body"]];
+ f.push(S.legs==="sit"?["legs/sitting/sitting-plate.stl",t(UI.plate),"legs"]:["legs/standing/standing-plate.stl",t(UI.plate),"legs"]);
+ if(S.ear==="band")f.push(["accessories/01-headphones/headphones-plate.stl",t(UI.plate),"ears"]);
+ else if(S.ear==="cups")f.push(["accessories/01-headphones/headphones-cup.stl",t(UI.x2),"ears"]);
+ else f.push(["body/body-plug_side.stl",t(UI.x2),"head"]);
  const a=ACC.find(x=>x.id===S.acc);
- if(a){f.push(["body/body-pin.stl",""]);a.files.forEach(x=>f.push([`accessories/${a.dir}/${x}`,""]))}
- else f.push(["body/body-plug_top.stl",""]);
+ if(a){f.push(["body/body-pin.stl","",""]);a.files.forEach(x=>f.push([`accessories/${a.dir}/${x}`,"","acc"]))}
+ else f.push(["body/body-plug_top.stl","","head"]);
  return f;
 }
 const thumbs={};
@@ -157,7 +183,13 @@ function render(){
  document.querySelectorAll("#c-face button").forEach(b=>{b.setAttribute("aria-pressed",String(b.dataset.v===S.face));const n=lang==="tr"?NAMES.tr[b.dataset.v]:b.dataset.v;b.title=n;b.setAttribute("aria-label",n)});
  $("c-talk").setAttribute("aria-pressed",String(S.talk));$("c-talk").classList.toggle("btn",true);$("c-talk").classList.toggle("ghost",!S.talk);
  $("c-note").textContent=note;
- $("c-files").innerHTML=files().map(([p,q])=>`<li><a href="${REPO+p}">${esc(p)}</a><span>${esc(q)}</span></li>`).join("");
+ const groups=["head","body","legs"].concat(S.ear!=="none"?["ears"]:[],S.acc?["acc"]:[]);
+ $("c-cols").innerHTML=groups.map(g=>{const cur=colOf(g),custom=!PAL.some(x=>x[0]===cur);
+  return `<div class="crow"><span>${esc(t(GL[g]))}</span><div class="pal" role="group" aria-label="${esc(t(GL[g]))}">`+
+  PAL.map(([h,n])=>`<button type="button" data-g="${g}" data-c="${h}" style="background:${h}" aria-pressed="${h===cur}" title="${esc(t(n))}" aria-label="${esc(t(n))}"></button>`).join("")+
+  `<label data-on="${custom}" title="${esc(t(UI.custom))}"${custom?` style="background:${cur}"`:""}><input type="color" data-g="${g}" value="${cur}" aria-label="${esc(t(GL[g])+": "+t(UI.custom))}"></label></div></div>`}).join("");
+ $("c-files").innerHTML=files().map(([p,q,g])=>{const c=g&&colOf(g);return `<li><a href="${REPO+p}">${c?`<span class="sw" style="background:${c}" title="${esc(colName(c))}"></span>`:""}${esc(p)}</a><span>${esc([q,c?colName(c):""].filter(Boolean).join(" · "))}</span></li>`}).join("");
+ const ac=$("c-acc").querySelectorAll("button[data-v] .sw");ac.forEach(s=>{const id=s.parentElement.dataset.v;s.style.background=accColor(id)});
  $("packNote").textContent=PACK?t(UI.pack):"";
 }
 // expression thumbnails (drawn with the robot's own renderer)
@@ -169,8 +201,14 @@ $("c-btn").onclick=e=>{const b=e.target.closest("button");if(b)set({btn:b.datase
 $("c-acc").onclick=e=>{const b=e.target.closest("button");if(b)set({acc:b.dataset.v||null})};
 $("c-face").onclick=e=>{const b=e.target.closest("button");if(b)set({face:b.dataset.v,talk:false})};
 $("c-talk").onclick=()=>set({talk:!S.talk});
+$("c-cols").onclick=e=>{const b=e.target.closest("button[data-c]");if(b)setCol(b.dataset.g,b.dataset.c)};
+$("c-cols").addEventListener("input",e=>{const i=e.target;if(i.type!=="color")return;const g=i.dataset.g;
+ if(g==="acc"){if(S.acc)COL.acc[S.acc]=i.value}else COL[g]=i.value;colVer++;const l=i.parentElement;l.style.background=i.value;l.dataset.on="true";
+ l.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"))});
+$("c-cols").addEventListener("change",e=>{if(e.target.type==="color")setCol(e.target.dataset.g,e.target.value)});
+$("c-reset").onclick=()=>{Object.assign(COL,CDEF);COL.acc={};colVer++;try{localStorage.removeItem("deskbot-colors-v1")}catch(e){}render()};
 $("c-copy").onclick=async e=>{const btn=e.currentTarget,lab=btn.textContent;
- try{await navigator.clipboard.writeText(files().map(f=>"hardware/"+f[0]+(f[1]?"  ("+f[1]+")":"")).join("\n"));btn.textContent=t(UI.copied)}catch(x){btn.textContent=t(UI.fail)}
+ try{await navigator.clipboard.writeText(files().map(f=>{const x=[f[1],f[2]?colName(colOf(f[2])):""].filter(Boolean).join(", ");return "hardware/"+f[0]+(x?"  ("+x+")":"")}).join("\n"));btn.textContent=t(UI.copied)}catch(x){btn.textContent=t(UI.fail)}
  setTimeout(()=>btn.textContent=lab,1600)};
 function setLang(code){lang=code;L=code==="en"?1:0;document.documentElement.lang=code;
  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=TXT[code][e.dataset.t]||TXT.tr[e.dataset.t]);
@@ -183,7 +221,7 @@ document.querySelector(".lang").onclick=e=>{const b=e.target.closest("button");i
 const q=new URLSearchParams(location.search);if(ACC.some(a=>a.id===q.get("acc")))set({acc:q.get("acc")});
 let saved=null;try{saved=localStorage.getItem("deskbot-lang")}catch(e){}
 setLang(saved||((navigator.language||"").toLowerCase().startsWith("tr")?"tr":"en"));
-window.DESK={S,ACC,facePreset,faceColor,
+window.DESK={S,ACC,facePreset,faceColor,colOf,accColor,get colVer(){return colVer},
  progress(p){$("bar").style.width=Math.round(p*100)+"%"},
  ready(){$("load").classList.add("done")},
  fail(){document.body.classList.add("no3d");$("load").classList.add("done")}};
@@ -248,7 +286,9 @@ async function load(){
  return JSON.parse(new TextDecoder().decode(all));
 }
 const mat=(c,r=0.55)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:0,envMapIntensity:0.75});
-const GRAY=mat('#b4b9c0',0.5),BLACK=mat('#232428',0.48);
+const GM={head:mat(D.colOf('head'),0.5),body:mat(D.colOf('body'),0.48),legs:mat(D.colOf('legs'),0.48),ears:mat(D.colOf('ears'),0.48)};
+const AM={};let seenVer=-1;
+function paint(){if(D.colVer===seenVer)return;seenVer=D.colVer;for(const g in GM)GM[g].color.set(D.colOf(g));for(const id in AM)AM[id].color.set(D.accColor(id))}
 const M={};
 function mesh(id,g,m,parent){const x=new THREE.Mesh(g,m);x.castShadow=x.receiveShadow=true;parent.add(x);M[id]=x;return x}
 let data;
@@ -258,10 +298,12 @@ for(const o of data){
  g.setAttribute('position',new THREE.BufferAttribute(Float32Array.from(o.p,v=>v*0.02),3));g.setIndex(o.i);
  g=toCreasedNormals(g,0.55);
  const id=o.id;
- if(id.startsWith('acc_')){const a=D.ACC.find(x=>x.id===id.slice(4));mesh(id,g,mat(a?a.c:'#888',0.5),head)}
- else if(id==='shell'||id.startsWith('plug'))mesh(id,g,GRAY,head);
- else if(id==='legs_stand'||id==='legs_sit'||id==='base'||id==='base_btn')mesh(id,g,BLACK,root);
- else mesh(id,g,id==='pin'?mat('#55585e'):BLACK,head);
+ if(id.startsWith('acc_')){const k=id.slice(4);AM[k]=mat(D.accColor(k),0.5);mesh(id,g,AM[k],head)}
+ else if(id==='shell'||id.startsWith('plug'))mesh(id,g,GM.head,head);
+ else if(id==='legs_stand'||id==='legs_sit')mesh(id,g,GM.legs,root);
+ else if(id==='base'||id==='base_btn')mesh(id,g,GM.body,root);
+ else if(id==='band'||id.startsWith('cup_'))mesh(id,g,GM.ears,head);
+ else mesh(id,g,mat('#55585e'),head);
 }
 data=null;
 D.ready();
@@ -289,7 +331,7 @@ function frame(now){
  let anyAcc=0;
  for(const id of ACCIDS){const m=M['acc_'+id];if(!m)continue;const v=C['a'+id];m.visible=v>.01;m.position.z=60*(1-v);m.rotation.z=1.4*(1-v);anyAcc=Math.max(anyAcc,v)}
  M.pin.visible=anyAcc>.3;M.plug_top.visible=!M.pin.visible;
- drawScreen(now);
+ paint();drawScreen(now);
  const calm=RM.matches?0:1,az=C.az+calm*Math.sin(now/1000*.35)*.06,d=C.dist*fit;
  cam.position.set(Math.sin(az)*Math.cos(C.el)*d,C.ty+Math.sin(C.el)*d,Math.cos(az)*Math.cos(C.el)*d);
  cam.lookAt(0,C.ty,0);
