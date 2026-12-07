@@ -1,121 +1,117 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1010" font-family="ui-rounded, 'SF Pro Rounded', Nunito, system-ui, sans-serif" font-size="15">
-<rect width="1200" height="1010" fill="#f4f6f8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1120" font-family="ui-rounded, 'SF Pro Rounded', Nunito, system-ui, sans-serif" font-size="15">
+<rect width="1200" height="1120" fill="#f4f6f8"/>
 <text x="60" y="56" font-size="28" font-weight="750" fill="#16202a">DeskBot wiring</text>
-<polyline points="340,160 400,160 400,720 340,720" fill="none" stroke="#d7261e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="400,460 780,460" fill="none" stroke="#d7261e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="400" cy="460" r="6.5" fill="#d7261e"/>
-<polyline points="340,260 470,260 470,130 780,130" fill="none" stroke="#e8890c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="340,210 780,210" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="440,170 780,170" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="440,170 440,880" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="440" cy="210" r="6.5" fill="#1b1f24"/>
-<polyline points="440,500 780,500" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="440" cy="500" r="6.5" fill="#1b1f24"/>
-<polyline points="340,330 510,330 510,250 780,250" fill="none" stroke="#1f6fd1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="510,330 510,540 780,540" fill="none" stroke="#1f6fd1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="510" cy="330" r="6.5" fill="#1f6fd1"/>
-<polyline points="340,380 540,380 540,290 780,290" fill="none" stroke="#14955a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="540,380 540,580 780,580" fill="none" stroke="#14955a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="540" cy="380" r="6.5" fill="#14955a"/>
-<polyline points="340,430 570,430 570,620 780,620" fill="none" stroke="#8a3fd1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="340,480 600,480 600,330 780,330" fill="none" stroke="#c79a00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="340,550 360,550 360,880 378,880" fill="none" stroke="#7a8691" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="422,880 440,880" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="240,795 260,795 260,720 282,720" fill="none" stroke="#d7261e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="240,905 260,905 260,795" fill="none" stroke="#d7261e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="260" cy="795" r="6.5" fill="#d7261e"/>
-<polyline points="240,825 300,825 440,825" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="440" cy="825" r="6.5" fill="#1b1f24"/>
-<polyline points="240,945 300,945 300,825" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="300" cy="825" r="6.5" fill="#1b1f24"/>
-<polyline points="980,520 1030,520 1030,540 1060,540" fill="none" stroke="#d7261e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="980,600 1030,600 1030,580 1060,580" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="60" y="100" width="280" height="520" rx="14" fill="#ffffff" stroke="#9aa6b1" stroke-width="1.5"/>
-<text x="74" y="126" font-weight="700" fill="#16202a">Waveshare ESP32-S3-LCD-1.47B</text>
-<text x="74" y="146" font-size="13" fill="#56636e">side header</text>
-<rect x="92" y="168" width="150" height="96" rx="8" fill="#000"/>
-<circle cx="140" cy="206" r="9" fill="#e4f1ff"/><circle cx="194" cy="206" r="9" fill="#e4f1ff"/>
-<path d="M150 232 Q167 246 184 232" stroke="#e4f1ff" stroke-width="5" fill="none" stroke-linecap="round"/>
-<circle cx="340" cy="160" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="328" y="165" text-anchor="end" fill="#16202a">BAT</text>
-<circle cx="340" cy="210" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="328" y="215" text-anchor="end" fill="#16202a">GND</text>
-<circle cx="340" cy="260" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="328" y="265" text-anchor="end" fill="#16202a">3V3</text>
-<circle cx="340" cy="330" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="328" y="335" text-anchor="end" fill="#16202a">IO4</text>
-<circle cx="340" cy="380" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="328" y="385" text-anchor="end" fill="#16202a">IO5</text>
-<circle cx="340" cy="430" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="328" y="435" text-anchor="end" fill="#16202a">IO6</text>
-<circle cx="340" cy="480" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="328" y="485" text-anchor="end" fill="#16202a">IO7</text>
-<circle cx="340" cy="550" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="328" y="555" text-anchor="end" fill="#16202a">IO8</text>
-<foreignObject x="76" y="300" width="160" height="200"><div xmlns="http://www.w3.org/1999/xhtml" style="font:13px/1.4 ui-rounded,system-ui,sans-serif;color:#56636e">Already on the board, no wires: screen, BOOT button, IMU, RGB LED, battery sense.</div></foreignObject>
-<rect x="780" y="64" width="210" height="296" rx="14" fill="#ffffff" stroke="#9aa6b1" stroke-width="1.5"/>
-<text x="794" y="90" font-weight="700" fill="#16202a">INMP441 microphone</text>
-<circle cx="780" cy="130" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="792" y="135" fill="#16202a">VDD</text>
-<circle cx="780" cy="170" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="792" y="175" fill="#16202a">GND</text>
-<circle cx="780" cy="210" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="792" y="215" fill="#16202a">L/R</text>
-<circle cx="780" cy="250" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="792" y="255" fill="#16202a">SCK</text>
-<circle cx="780" cy="290" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="792" y="295" fill="#16202a">WS</text>
-<circle cx="780" cy="330" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="792" y="335" fill="#16202a">SD</text>
-<rect x="780" y="400" width="210" height="330" rx="14" fill="#ffffff" stroke="#9aa6b1" stroke-width="1.5"/>
-<text x="794" y="426" font-weight="700" fill="#16202a">MAX98357A amplifier</text>
-<circle cx="780" cy="460" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="792" y="465" fill="#16202a">VIN</text>
-<circle cx="780" cy="500" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="792" y="505" fill="#16202a">GND</text>
-<circle cx="780" cy="540" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="792" y="545" fill="#16202a">BCLK</text>
-<circle cx="780" cy="580" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="792" y="585" fill="#16202a">LRC</text>
-<circle cx="780" cy="620" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="792" y="625" fill="#16202a">DIN</text>
-<text x="792" y="668" fill="#8d98a3">SD — unused</text><text x="792" y="694" fill="#8d98a3">GAIN — unused</text>
-<circle cx="980" cy="520" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="968" y="525" text-anchor="end" fill="#16202a">+</text>
-<circle cx="980" cy="600" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="968" y="605" text-anchor="end" fill="#16202a">−</text>
-<path d="M1060 530 h24 l30 -30 v120 l-30 -30 h-24 z" fill="#2b333c"/>
-<path d="M1128 535 q16 25 0 50 M1140 522 q26 38 0 76" stroke="#2b333c" stroke-width="4" fill="none" stroke-linecap="round"/>
-<text x="1050" y="650" font-weight="700" fill="#16202a">Speaker 28 mm 8 Ω</text>
-<rect x="60" y="770" width="180" height="80" rx="14" fill="#fff7e0" stroke="#9aa6b1" stroke-width="1.5"/>
-<text x="74" y="796" font-weight="700" fill="#16202a">LiPo 3.7 V</text>
-<circle cx="240" cy="795" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="228" y="800" text-anchor="end" fill="#d7261e">+</text>
-<circle cx="240" cy="825" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="228" y="830" text-anchor="end" fill="#16202a">−</text>
-<rect x="60" y="880" width="180" height="90" rx="14" fill="#ffffff" stroke="#9aa6b1" stroke-width="1.5"/>
-<text x="74" y="906" font-weight="700" fill="#16202a">TP4056</text>
-<text x="74" y="926" font-size="13" fill="#56636e">charger (USB-C)</text>
-<circle cx="240" cy="905" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="228" y="910" text-anchor="end" fill="#d7261e">B+</text>
-<circle cx="240" cy="945" r="5" fill="#fff" stroke="#16202a" stroke-width="2"/>
-<text x="228" y="950" text-anchor="end" fill="#16202a">B−</text>
-<text x="74" y="992" font-size="13" fill="#56636e">↑ USB-C charging port</text>
-<rect x="282" y="700" width="58" height="40" rx="8" fill="#fff" stroke="#9aa6b1" stroke-width="1.5"/>
-<rect x="296" y="710" width="16" height="20" rx="3" fill="#2b333c"/>
-<text x="250" y="690" font-weight="700" fill="#16202a">Switch SS-12D00</text>
-<rect x="378" y="862" width="44" height="36" rx="7" fill="#fff" stroke="#9aa6b1" stroke-width="1.5"/><circle cx="400" cy="880" r="10" fill="#2b333c"/>
-<text x="400" y="924" text-anchor="middle" font-size="13" fill="#56636e">Talk button (optional)</text>
-<line x1="640" y1="790" x2="670" y2="790" stroke="#d7261e" stroke-width="5" stroke-linecap="round"/><text x="682" y="795" fill="#16202a">Battery (+) / BAT</text>
-<line x1="900" y1="790" x2="930" y2="790" stroke="#e8890c" stroke-width="5" stroke-linecap="round"/><text x="942" y="795" fill="#16202a">3V3</text>
-<line x1="640" y1="816" x2="670" y2="816" stroke="#1b1f24" stroke-width="5" stroke-linecap="round"/><text x="682" y="821" fill="#16202a">GND</text>
-<line x1="900" y1="816" x2="930" y2="816" stroke="#1f6fd1" stroke-width="5" stroke-linecap="round"/><text x="942" y="821" fill="#16202a">BCLK · IO4</text>
-<line x1="640" y1="842" x2="670" y2="842" stroke="#14955a" stroke-width="5" stroke-linecap="round"/><text x="682" y="847" fill="#16202a">WS · IO5</text>
-<line x1="900" y1="842" x2="930" y2="842" stroke="#8a3fd1" stroke-width="5" stroke-linecap="round"/><text x="942" y="847" fill="#16202a">DOUT · IO6</text>
-<line x1="640" y1="868" x2="670" y2="868" stroke="#c79a00" stroke-width="5" stroke-linecap="round"/><text x="682" y="873" fill="#16202a">DIN · IO7</text>
-<line x1="900" y1="868" x2="930" y2="868" stroke="#7a8691" stroke-width="5" stroke-linecap="round"/><text x="942" y="873" fill="#16202a">IO8 button</text>
-<text x="640" y="912" font-size="13.5" fill="#3c4853">• INMP441 L/R → GND: the mic uses the left channel.</text>
-<text x="640" y="934" font-size="13.5" fill="#3c4853">• MAX98357A SD and GAIN stay unconnected.</text>
-<text x="640" y="956" font-size="13.5" fill="#3c4853">• Pin order on the board may differ: follow the labels, not the positions.</text>
-<text x="640" y="978" font-size="13.5" fill="#3c4853">• Do the first upload over the board's own USB-C before closing the case; after that over Wi-Fi (OTA).</text>
+<text x="60" y="86" font-size="14.5" fill="#3c4853">You are looking at the back of the board: the screen is on the other side, the pins face you, USB-C on the right. Pin names are printed on the board too.</text>
+<polyline points="409.0,317.8 409.0,270.0 331.0,270.0" fill="none" stroke="#8a3fd1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="321" y="275" text-anchor="end" fill="#16202a"><tspan font-weight="750" fill="#8a3fd1">6</tspan>  →  Amp DIN</text>
+<polyline points="444.5,317.8 444.5,236.0 331.0,236.0" fill="none" stroke="#14955a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="321" y="241" text-anchor="end" fill="#16202a"><tspan font-weight="750" fill="#14955a">5</tspan>  →  Mic WS + Amp LRC</text>
+<polyline points="480.1,317.8 480.1,202.0 331.0,202.0" fill="none" stroke="#1f6fd1" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="321" y="207" text-anchor="end" fill="#16202a"><tspan font-weight="750" fill="#1f6fd1">4</tspan>  →  Mic SCK + Amp BCLK</text>
+<polyline points="657.9,317.8 657.9,270.0 868.2,270.0" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="878.18" y="275" text-anchor="start" fill="#16202a"><tspan font-weight="750" fill="#1b1f24">G</tspan>  →  Mic GND and L/R, Amp GND</text>
+<polyline points="622.3,317.8 622.3,236.0 868.2,236.0" fill="none" stroke="#e8890c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="878.18" y="241" text-anchor="start" fill="#16202a"><tspan font-weight="750" fill="#e8890c">3V3</tspan>  →  Mic VDD</text>
+<polyline points="409.0,566.7 409.0,614.5 331.0,614.5" fill="none" stroke="#c79a00" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="321" y="619.48" text-anchor="end" fill="#16202a"><tspan font-weight="750" fill="#c79a00">7</tspan>  →  Mic SD</text>
+<polyline points="444.5,566.7 444.5,648.5 331.0,648.5" fill="none" stroke="#7a8691" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="321" y="653.48" text-anchor="end" fill="#16202a"><tspan font-weight="750" fill="#7a8691">8</tspan>  →  Talk button (optional)</text>
+<polyline points="622.3,566.7 622.3,614.5 868.2,614.5" fill="none" stroke="#d7261e" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="878.18" y="619.48" text-anchor="start" fill="#16202a"><tspan font-weight="750" fill="#d7261e">BAT</tspan>  →  Switch + Amp VIN</text>
+<polyline points="586.8,566.7 586.8,648.5 868.2,648.5" fill="none" stroke="#1b1f24" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="878.18" y="653.48" text-anchor="start" fill="#16202a"><tspan font-weight="750" fill="#1b1f24">G</tspan>  →  Battery (−) + TP4056 B−</text>
+<rect x="728.2" y="379.7" width="148.4" height="125.2" rx="16" fill="#c9cdd2" stroke="#8d96a0" stroke-width="2"/>
+<rect x="857.0" y="405.8" width="16.8" height="72.8" rx="5" fill="#6f7882"/>
+<rect x="345" y="300" width="509.2" height="284.5" rx="20" fill="#1d2126" stroke="#0d0f12" stroke-width="2"/>
+<rect x="728.2" y="379.7" width="126.0" height="125.2" rx="10" fill="#c9cdd2" stroke="#8d96a0" stroke-width="2"/>
+<text x="791.2" y="447.2" text-anchor="middle" font-size="13" font-weight="700" fill="#4a535c">USB-C</text>
+<rect x="436.0" y="370.0" width="112.0" height="112.0" rx="6" fill="#2c3138" stroke="#454c55"/>
+<text x="492.0" y="430.2" text-anchor="middle" font-size="13" fill="#9aa4ae">ESP32-S3</text>
+<rect x="576.0" y="384.0" width="77.0" height="91.0" rx="4" fill="#2c3138" stroke="#454c55"/>
+<circle cx="372.6" cy="349.3" r="16.1" fill="#c9a13b"/><circle cx="372.6" cy="349.3" r="8.4" fill="#f4f6f8"/>
+<circle cx="372.6" cy="535.2" r="16.1" fill="#c9a13b"/><circle cx="372.6" cy="535.2" r="8.4" fill="#f4f6f8"/>
+<circle cx="820.6" cy="349.3" r="16.1" fill="#c9a13b"/><circle cx="820.6" cy="349.3" r="8.4" fill="#f4f6f8"/>
+<circle cx="820.6" cy="535.2" r="16.1" fill="#c9a13b"/><circle cx="820.6" cy="535.2" r="8.4" fill="#f4f6f8"/>
+<rect x="747.8" y="287.4" width="50.4" height="15.4" rx="3" fill="#c9cdd2" stroke="#8d96a0"/>
+<text x="806.6" y="299.4" font-size="12" fill="#56636e">BOOT</text>
+<rect x="747.8" y="581.7" width="50.4" height="15.4" rx="3" fill="#c9cdd2" stroke="#8d96a0"/>
+<text x="806.6" y="593.7" font-size="12" fill="#56636e">RST</text>
+<circle cx="409.0" cy="317.8" r="12" fill="#8a3fd1" stroke="#ffffff" stroke-width="0"/><circle cx="409.0" cy="317.8" r="4.5" fill="#f4f6f8"/>
+<text x="409.0" y="348.8" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">6</text>
+<circle cx="444.5" cy="317.8" r="12" fill="#14955a" stroke="#ffffff" stroke-width="0"/><circle cx="444.5" cy="317.8" r="4.5" fill="#f4f6f8"/>
+<text x="444.5" y="348.8" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">5</text>
+<circle cx="480.1" cy="317.8" r="12" fill="#1f6fd1" stroke="#ffffff" stroke-width="0"/><circle cx="480.1" cy="317.8" r="4.5" fill="#f4f6f8"/>
+<text x="480.1" y="348.8" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">4</text>
+<circle cx="515.7" cy="317.8" r="10" fill="#c9a13b" opacity=".55"/><circle cx="515.7" cy="317.8" r="4.5" fill="#1d2126"/>
+<text x="515.7" y="348.8" text-anchor="middle" font-size="13" font-weight="400" fill="#8a949e">3</text>
+<circle cx="551.2" cy="317.8" r="10" fill="#c9a13b" opacity=".55"/><circle cx="551.2" cy="317.8" r="4.5" fill="#1d2126"/>
+<text x="551.2" y="348.8" text-anchor="middle" font-size="13" font-weight="400" fill="#8a949e">2</text>
+<circle cx="586.8" cy="317.8" r="10" fill="#c9a13b" opacity=".55"/><circle cx="586.8" cy="317.8" r="4.5" fill="#1d2126"/>
+<text x="586.8" y="348.8" text-anchor="middle" font-size="13" font-weight="400" fill="#8a949e">0</text>
+<circle cx="622.3" cy="317.8" r="12" fill="#e8890c" stroke="#ffffff" stroke-width="0"/><circle cx="622.3" cy="317.8" r="4.5" fill="#f4f6f8"/>
+<text x="622.3" y="348.8" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">3V3</text>
+<circle cx="657.9" cy="317.8" r="12" fill="#1b1f24" stroke="#ffffff" stroke-width="2.5"/><circle cx="657.9" cy="317.8" r="4.5" fill="#f4f6f8"/>
+<text x="657.9" y="348.8" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">G</text>
+<circle cx="693.5" cy="317.8" r="10" fill="#c9a13b" opacity=".55"/><circle cx="693.5" cy="317.8" r="4.5" fill="#1d2126"/>
+<text x="693.5" y="348.8" text-anchor="middle" font-size="11.5" font-weight="400" fill="#8a949e">VBUS</text>
+<circle cx="409.0" cy="566.7" r="12" fill="#c79a00" stroke="#ffffff" stroke-width="0"/><circle cx="409.0" cy="566.7" r="4.5" fill="#f4f6f8"/>
+<text x="409.0" y="545.7" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">7</text>
+<circle cx="444.5" cy="566.7" r="12" fill="#7a8691" stroke="#ffffff" stroke-width="0"/><circle cx="444.5" cy="566.7" r="4.5" fill="#f4f6f8"/>
+<text x="444.5" y="545.7" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">8</text>
+<circle cx="480.1" cy="566.7" r="10" fill="#c9a13b" opacity=".55"/><circle cx="480.1" cy="566.7" r="4.5" fill="#1d2126"/>
+<text x="480.1" y="545.7" text-anchor="middle" font-size="13" font-weight="400" fill="#8a949e">9</text>
+<circle cx="515.7" cy="566.7" r="10" fill="#c9a13b" opacity=".55"/><circle cx="515.7" cy="566.7" r="4.5" fill="#1d2126"/>
+<text x="515.7" y="545.7" text-anchor="middle" font-size="13" font-weight="400" fill="#8a949e">10</text>
+<circle cx="551.2" cy="566.7" r="10" fill="#c9a13b" opacity=".55"/><circle cx="551.2" cy="566.7" r="4.5" fill="#1d2126"/>
+<text x="551.2" y="545.7" text-anchor="middle" font-size="13" font-weight="400" fill="#8a949e">11</text>
+<circle cx="586.8" cy="566.7" r="12" fill="#1b1f24" stroke="#ffffff" stroke-width="2.5"/><circle cx="586.8" cy="566.7" r="4.5" fill="#f4f6f8"/>
+<text x="586.8" y="545.7" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">G</text>
+<circle cx="622.3" cy="566.7" r="12" fill="#d7261e" stroke="#ffffff" stroke-width="0"/><circle cx="622.3" cy="566.7" r="4.5" fill="#f4f6f8"/>
+<text x="622.3" y="545.7" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">BAT</text>
+<circle cx="657.9" cy="566.7" r="10" fill="#c9a13b" opacity=".55"/><circle cx="657.9" cy="566.7" r="4.5" fill="#1d2126"/>
+<text x="657.9" y="545.7" text-anchor="middle" font-size="11.5" font-weight="400" fill="#8a949e">RXD</text>
+<circle cx="693.5" cy="566.7" r="10" fill="#c9a13b" opacity=".55"/><circle cx="693.5" cy="566.7" r="4.5" fill="#1d2126"/>
+<text x="693.5" y="545.7" text-anchor="middle" font-size="11.5" font-weight="400" fill="#8a949e">TXD</text>
+<text x="321" y="322.8" text-anchor="end" font-size="13" fill="#56636e">Top row</text>
+<text x="321" y="571.7" text-anchor="end" font-size="13" fill="#56636e">Bottom row</text>
+<text x="599.6" y="496.2" text-anchor="middle" font-size="12" fill="#6f7882">unused: 3, 2, 0, VBUS · 9, 10, 11, RXD, TXD</text>
+<rect x="60" y="720" width="330" height="232" rx="14" fill="#fff" stroke="#9aa6b1" stroke-width="1.5"/>
+<text x="76" y="750" font-weight="750" fill="#16202a">INMP441 microphone</text>
+<circle cx="84" cy="777" r="7" fill="#e8890c"/>
+<text x="100" y="782" font-weight="700" fill="#16202a">VDD</text><text x="160" y="782" fill="#3c4853">← board <tspan font-weight="750" fill="#e8890c">3V3</tspan></text>
+<circle cx="84" cy="807" r="7" fill="#1b1f24"/>
+<text x="100" y="812" font-weight="700" fill="#16202a">GND</text><text x="160" y="812" fill="#3c4853">← board <tspan font-weight="750" fill="#1b1f24">G</tspan></text>
+<circle cx="84" cy="837" r="7" fill="#1b1f24"/>
+<text x="100" y="842" font-weight="700" fill="#16202a">L/R</text><text x="160" y="842" fill="#3c4853">← board <tspan font-weight="750" fill="#1b1f24">G</tspan></text>
+<circle cx="84" cy="867" r="7" fill="#1f6fd1"/>
+<text x="100" y="872" font-weight="700" fill="#16202a">SCK</text><text x="160" y="872" fill="#3c4853">← board <tspan font-weight="750" fill="#1f6fd1">4</tspan></text>
+<circle cx="84" cy="897" r="7" fill="#14955a"/>
+<text x="100" y="902" font-weight="700" fill="#16202a">WS</text><text x="160" y="902" fill="#3c4853">← board <tspan font-weight="750" fill="#14955a">5</tspan></text>
+<circle cx="84" cy="927" r="7" fill="#c79a00"/>
+<text x="100" y="932" font-weight="700" fill="#16202a">SD</text><text x="160" y="932" fill="#3c4853">← board <tspan font-weight="750" fill="#c79a00">7</tspan></text>
+<rect x="420" y="720" width="330" height="250" rx="14" fill="#fff" stroke="#9aa6b1" stroke-width="1.5"/>
+<text x="436" y="750" font-weight="750" fill="#16202a">MAX98357A amplifier</text>
+<circle cx="444" cy="777" r="7" fill="#d7261e"/>
+<text x="460" y="782" font-weight="700" fill="#16202a">VIN</text><text x="520" y="782" fill="#3c4853">← board <tspan font-weight="750" fill="#d7261e">BAT</tspan></text>
+<circle cx="444" cy="807" r="7" fill="#1b1f24"/>
+<text x="460" y="812" font-weight="700" fill="#16202a">GND</text><text x="520" y="812" fill="#3c4853">← board <tspan font-weight="750" fill="#1b1f24">G</tspan></text>
+<circle cx="444" cy="837" r="7" fill="#1f6fd1"/>
+<text x="460" y="842" font-weight="700" fill="#16202a">BCLK</text><text x="520" y="842" fill="#3c4853">← board <tspan font-weight="750" fill="#1f6fd1">4</tspan></text>
+<circle cx="444" cy="867" r="7" fill="#14955a"/>
+<text x="460" y="872" font-weight="700" fill="#16202a">LRC</text><text x="520" y="872" fill="#3c4853">← board <tspan font-weight="750" fill="#14955a">5</tspan></text>
+<circle cx="444" cy="897" r="7" fill="#8a3fd1"/>
+<text x="460" y="902" font-weight="700" fill="#16202a">DIN</text><text x="520" y="902" fill="#3c4853">← board <tspan font-weight="750" fill="#8a3fd1">6</tspan></text>
+<text x="436" y="932" font-size="13.5" fill="#56636e">SD, GAIN: unconnected</text>
+<text x="436" y="956" font-size="13.5" fill="#56636e">+ / − → Speaker (8 Ω)</text>
+<rect x="780" y="720" width="360" height="236" rx="14" fill="#fff7e0" stroke="#9aa6b1" stroke-width="1.5"/>
+<text x="796" y="750" font-weight="750" fill="#16202a">Power</text>
+<circle cx="804" cy="777" r="7" fill="#d7261e"/><text x="820" y="782" font-size="14" fill="#16202a">Battery (+) → switch middle leg</text>
+<circle cx="804" cy="807" r="7" fill="#d7261e"/><text x="820" y="812" font-size="14" fill="#16202a">Switch side leg → board BAT</text>
+<circle cx="804" cy="837" r="7" fill="#1b1f24"/><text x="820" y="842" font-size="14" fill="#16202a">Battery (−) → board G</text>
+<circle cx="804" cy="867" r="7" fill="#d7261e"/><text x="820" y="872" font-size="14" fill="#16202a">TP4056 B+ → battery (+),  B− → battery (−)</text>
+<circle cx="804" cy="897" r="7" fill="#9aa6b1"/><text x="820" y="902" font-size="14" fill="#16202a">TP4056 OUT+/OUT−: unconnected</text>
+<circle cx="804" cy="927" r="7" fill="#7a8691"/><text x="820" y="932" font-size="14" fill="#16202a">Talk button: board 8 ↔ board G</text>
+<text x="60" y="1040" font-size="14" fill="#3c4853">• Where a pin takes two or more wires, solder them together (4, 5, G).</text>
+<text x="60" y="1064" font-size="14" fill="#3c4853">• The mic goes to 3V3, the amp to BAT. Don't swap them: BAT goes up to 4.2 V.</text>
+<text x="60" y="1088" font-size="14" fill="#3c4853">• Leave 8–10 cm of wire between head and body. Flash the firmware over USB before closing the case.</text>
 </svg>
