@@ -118,6 +118,9 @@ board_t   = 7.55;  // toplam: LCD camı önden → arka parçaların ucu (USB-C 
 board_edge_t = 6.5;// kısa kenarlarda raya giren kalınlık: LCD + PCB (ölç! çizimden tahmini)
 usb_side  = 1;     // kartın USB-C ucu: +1 sağ, -1 sol (önden bakınca kabuk içi)
 usb_notch = 11;    // USB-C konnektörü için ray boşluğu (dikey)
+usb_over  = 1.6;   // USB-C'nin PCB ucundan taşması (çizim: 36.37 PCB, konnektör ~1.6 dışarıda)
+usb_t     = 3.3;   // USB-C'nin PCB arkasından kalınlığı
+board_tol = 0.3;   // kart-ray boşluğu (PLA'da 0.2 sıkı geldi)
 hole_dx   = 2.41;  // M2 deliklerinin kısa kenardan uzaklığı
 hole_dz   = 16.32; // M2 delikleri dikey aralığı
 standoff_d = 4.0;  // delik etrafındaki arka çıkıntı (somun) için boşluk çapı
@@ -260,13 +263,15 @@ assert((pillar_w - screw_pilot_d)/2 >= 2*extrusion_width, "vida sütunu duvarı 
 // ekran (aktif alan) kafanın tam ortasında: yatayda kart kaydırılarak, dikeyde face_z ile
 assert(abs(board_cx + lcd_off_x) < 0.001, "aktif alan yatayda ortalı değil");
 assert(abs(face_z - shell_h/2) < 0.001, "ekran dikeyde ortalı değil");
-assert(board_len + 2*(tolerance + rail_w) + 2*abs(board_cx) < inner_w, "ekran kartı kabuğa sığmıyor");
+assert(board_len + 2*(board_tol + rail_w) + 2*abs(board_cx) < inner_w, "ekran kartı kabuğa sığmıyor");
+assert(usb_over + board_tol < rail_w - 0.4, "USB-C kanalı rayı deliyor");
+assert(usb_notch/2 > 8.94/2 + board_tol, "USB-C kanalı konnektörden dar");
 assert(face_z + bezel_h/2 < shell_h - top_rt, "çerçeve üst yuvarlatmaya taşıyor");
 assert(face_z - bezel_h/2 > 3, "çerçeve kabuk altına çok yakın");
 // ray dudağı kartın alt kenarından en fazla 2 mm yukarıda başlayabilir (45° pahlı alt yüz)
-assert(lip_h + 0.5 + board_edge_t + tolerance + rail_lip < board_z0 + 2, "kart rayları taban dudağına çarpar");
+assert(lip_h + 0.5 + board_edge_t + board_tol + rail_lip < board_z0 + 2, "kart rayları taban dudağına çarpar");
 assert(board_edge_t <= board_t, "kenar kalınlığı toplamdan büyük olamaz");
-assert(board_z1 + tolerance + cap_h < shell_h - ceil_t - rt_in, "kart durdurucusu tavana çarpar");
+assert(board_z1 + board_tol + cap_h < shell_h - ceil_t - rt_in, "kart durdurucusu tavana çarpar");
 assert(face_z - ring_ro > lip_h + 0.5, "hoparlör halkası dudağa çarpar");
 assert(face_z + spk_d/2 < shell_h - ceil_t - rt_in + 0.01, "hoparlör tavan yuvarlatmasına çarpar");
 assert(cup_r <= body_d/2 - corner_rv, "kulaklık yan düz yüzeye sığmıyor");
@@ -322,30 +327,38 @@ module yprism(y0, len) {
 
 // === SHELL (gray) ===
 module board_rails() {
-    yb = y_front_in + board_edge_t + tolerance;      // board back plane at the short edges
+    yb = y_front_in + board_edge_t + board_tol;      // board back plane at the short edges
     ye = yb + rail_lip;                              // rail back face
     dep = ye - y_front_in;
     z0 = lip_h + 0.5;
     for (s = [-1, 1]) {
-        xe = board_cx + s*(board_len/2 + tolerance);           // slot end
-        xo = board_cx + s*(board_len/2 + tolerance + rail_w);  // rail outer
+        xe = board_cx + s*(board_len/2 + board_tol);           // slot end
+        xo = board_cx + s*(board_len/2 + board_tol + rail_w);  // rail outer
         xi = board_cx + s*(board_len/2 - rail_over);           // lip inner
         xa = min(xo, xi); xb = max(xo, xi);
         difference() {
             // whole L block with 45° chamfered underside into the front wall
             hull() {
-                translate([xa, y_front_in - embed, z0]) cube([xb - xa, fudge, board_z1 + tolerance + cap_h - z0]);
-                translate([xa, y_front_in - embed, z0 + dep]) cube([xb - xa, dep + embed, board_z1 + tolerance + cap_h - z0 - dep]);
+                translate([xa, y_front_in - embed, z0]) cube([xb - xa, fudge, board_z1 + board_tol + cap_h - z0]);
+                translate([xa, y_front_in - embed, z0 + dep]) cube([xb - xa, dep + embed, board_z1 + board_tol + cap_h - z0 - dep]);
             }
             // board slot (front wall → board back), below the cap
             sx0 = min(xe, xi) - fudge; sx1 = max(xe, xi) + fudge;
-            translate([sx0, y_front_in - 1, -1]) cube([sx1 - sx0, 1 + board_edge_t + tolerance, board_z1 + tolerance + 1]);
+            translate([sx0, y_front_in - 1, -1]) cube([sx1 - sx0, 1 + board_edge_t + board_tol, board_z1 + board_tol + 1]);
             // clearance through the lip for the parts behind the M2 holes (teardrop, point up)
             for (sz = [-1, 1])
                 yprism(yb - fudge, rail_lip + 2*fudge)
                     translate([board_cx + s*(board_len/2 - hole_dx), face_z - lcd_off_z + sz*hole_dz/2])
-                        rotate(180) teardrop2d(standoff_d/2 + tolerance);
+                        rotate(180) teardrop2d(standoff_d/2 + board_tol);
             // USB-C notch on the usb side (through rail and lip), with 45° roof
+            // USB-C sits on the back of the PCB and sticks out past its end, so it needs a
+            // channel open from the bottom: the board slides in from below.
+            if (s == usb_side) {
+                cx0 = min(xi, xe + s*(usb_over + board_tol)) - fudge;
+                cx1 = max(xi, xe + s*(usb_over + board_tol)) + fudge;
+                translate([cx0, y_front_in + board_edge_t - 0.5, -1])
+                    cube([cx1 - cx0, usb_t + board_tol + 1, face_z - lcd_off_z + usb_notch/2 + 1]);
+            }
             if (s == usb_side) {
                 nx0 = min(xi, xo) - fudge; nx1 = max(xi, xo) + fudge;
                 hull() {
