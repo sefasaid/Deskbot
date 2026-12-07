@@ -17,8 +17,11 @@ module plate_kucuk() {
 }
 
 // === RENDER ===
-part = "shell"; // "shell", "base", "base_butonsuz", "pin", "plug_top", "plug_side", "plate_kucuk", "view", "explode", "clash_shell_base", "clash_pin_shell", "clash_plugtop_shell", "clash_plugside_shell"
+part = "shell"; // "shell", "base", "base_butonsuz", "pin", "plug_top", "plug_side", "plate_kucuk", "view", "explode", "clash_shell_base", "clash_pin_shell", "clash_plugtop_shell", "clash_plugside_shell", "test_board"
 if (part == "shell")       shell();
+// Quick fit test (~20 min): only the front of the head with the window and the screen rails.
+// Print it like the shell (open side down) and slide the board in from below before printing the whole head.
+if (part == "test_board")  intersection() { shell(); translate([-body_w/2 - 1, -body_d/2 - 1, -1]) cube([body_w + 2, 1 + wall + 12, board_z1 + board_tol + cap_h + 2]); }
 if (part == "base")        base_full();
 if (part == "base_butonsuz") base_full(false);   // hands-free: no talk button hole
 if (part == "pin")         pin();
