@@ -249,12 +249,15 @@ head_d        = 5.5;   // M3 imbus baş çapı
 head_h        = 3.0;   // M3 imbus baş yüksekliği
 washer_d      = 7.0;   // M3 pul dış çapı (DIN 125)
 washer_t      = 0.5;   // M3 pul kalınlığı
-head_clear_d  = washer_d + 0.2;  // yuva: pul ve baş sıkı oturur, kafa boşluksuz kilitlenir
+head_clear_d  = washer_d + 0.3;  // pul + baş yuvası (kafadaki boss'ta)
+sboss_floor   = 1.6;   // pulun bastığı taban (kafa boss'u), 4 katman+
+sboss_side    = 1.8;   // boss yan duvarı
+sboss_gap     = 0.3;   // boss ile tabandaki pencere arası boşluk
 pillar_d      = 6;     // dudak arkasındaki vida sütunu derinliği (Y)
 nut_af        = 5.5;   // M3 somun anahtar ağzı (DIN 934)
 nut_t         = 2.4;   // M3 somun kalınlığı
 nut_tol       = 0.3;   // somun yuvası boşluğu (elle düşer, dönmez)
-nut_front     = 1.3;   // dudak ile somun arasındaki et
+nut_front     = 0.8;   // pencere yüzü ile somun arasındaki et
 pillar_w      = nut_af + nut_tol + 2*1.8;   // 9.6: somun yuvası + iki yanda 4 çevre
 
 // === DERIVED CONSTANTS ===
@@ -294,7 +297,7 @@ free_depth = inner_d - (board_t + tolerance + rail_lip) - spk_depth;
 // === CONTRACTS ===
 assert(screw_z - screw_clear_d/2 > 0.5 && screw_z + screw_clear_d/2 < lip_h - 0.5, "vida deliği dudak bandının dışına taşıyor");
 assert((pillar_w - nut_af - nut_tol)/2 >= 4*extrusion_width - 0.01, "somun yuvası yan duvarı ince");
-assert(nut_front + nut_t + nut_tol <= pillar_d - 1.5, "somun yuvası sütuna sığmıyor");
+
 // battery placement
 assert(bat_y + bat_t/2 + bat_tol + bat_fin <= cav_d/2 - pillar_d + bat_fin + 2 || bat_w/2 + bat_tol <= screw_x - pillar_w/2, "pil vida sütununa değer");
 assert(bat_y + bat_t/2 + bat_tol <= cav_d/2 - pillar_d - 0.3, "pil gövdesi vida sütununa değer");
@@ -303,10 +306,21 @@ assert(bat_y - bat_t/2 - bat_tol - bat_fin >= ch_y + notch_w/2, "pil rayı kablo
 assert(bat_z >= floor_t + boss_h + usbc_pcb + usbc_h - 0.5, "pil TP4056'ya oturur");
 assert(bat_w/2 + bat_tol + 0.5 <= cav_w/2, "pil tabana sığmıyor");
 // the head sits flush: its seat is head_h inside the back face, in the base lip
-head_seat_y = body_d/2 - head_h - washer_t;   // pul + baş tam gömülü
-assert(head_seat_y < lip_out_d/2 - 0.5 && head_seat_y > cav_d/2 - nut_front + 0.8, "baş yuvası dudakta değil / somuna çok yakın");
-assert(head_seat_y - screw_l <= cav_d/2 - nut_front - nut_t - nut_tol, "vida somunun tamamından geçmiyor");
+// Screw stack, back to front: head + washer sunk flush in a boss on the head's
+// inner back wall; the washer bears on the boss floor, so the screw clamps the head
+// to the base. The boss drops into a window in the base lip and pillar; the nut
+// sits in the pillar right behind that window.
+head_seat_y = body_d/2 - head_h - washer_t;    // pulun oturduğu yüz (kafa boss tabanı)
+sboss_in_y  = head_seat_y - sboss_floor;       // boss iç yüzü
+sboss_w     = head_clear_d + 2*sboss_side;     // boss genişliği (X)
+sboss_h     = screw_z + head_clear_d/2 + sboss_side;   // boss yüksekliği (kabuk altından)
+win_y       = sboss_in_y - sboss_gap;          // tabandaki pencerenin iç yüzü
+nut_y0      = win_y - nut_front;               // somun yuvası ön yüzü
+assert(sboss_in_y < y_back_in - 1.0, "boss arka duvardan kalın değil");
+assert(nut_y0 - nut_t - nut_tol >= cav_d/2 - pillar_d + 0.8, "somun yuvası sütunun arkasına çok yakın");
+assert(head_seat_y - screw_l <= nut_y0 - nut_t - nut_tol, "vida somunun tamamından geçmiyor");
 assert(head_seat_y - screw_l >= cav_d/2 - pillar_d, "vida sütunun arkasından taşar (pile değer)");
+assert(sboss_h < face_z - ring_ro - 0.3 || screw_x - sboss_w/2 > sqrt(max(0, ring_ro*ring_ro - pow(face_z - sboss_h, 2))) + 0.3, "boss hoparlör halkasına çarpar");
 // ekran (aktif alan) kafanın tam ortasında: yatayda kart kaydırılarak, dikeyde face_z ile
 assert(abs(board_cx + lcd_off_x) < 0.001, "aktif alan yatayda ortalı değil");
 assert(!cable_ch || ch_y - ch_w/2 - ch_fin > y_front_in + board_edge_t + board_tol + rail_lip + 0.3, "kablo kanalı ekran rayına çarpar");
@@ -499,6 +513,10 @@ module shell() {
             side_bosses();
             top_beam();
             if (cable_ch) cable_channels();
+            // screw bosses on the inner back wall (start on the bed, flat top)
+            for (s = [-1, 1])
+                translate([s*screw_x - sboss_w/2, sboss_in_y, 0])
+                    cube([sboss_w, y_back_in - sboss_in_y + embed, sboss_h]);
         }
         // bezel recess
         yprism(-body_d/2 - 1, 1 + bezel_depth)
@@ -509,12 +527,14 @@ module shell() {
         grille_holes();
         side_sockets();
         top_socket();
-        // back screw pockets: a snug round hole for washer + head through the wall
-        // (seat is in the base lip); the washer locks the head without play.
-        // Open at the bottom edge; the 1.8 mm deep top arc is a short bridge.
-        for (s = [-1, 1])
-            yprism(y_back_in - 1, wall + 2) translate([s*screw_x, screw_z])
+        // back screw pockets: washer + head sunk flush, washer seat = boss floor;
+        // M3 clearance through the floor. Open at the bottom edge.
+        for (s = [-1, 1]) {
+            yprism(head_seat_y, body_d/2 - head_seat_y + 1) translate([s*screw_x, screw_z])
                 circle(d = head_clear_d, $fn = 48);
+            yprism(sboss_in_y - 1, sboss_floor + 2) translate([s*screw_x, screw_z])
+                circle(d = screw_clear_d, $fn = 22);
+        }
     }
 }
 
@@ -582,18 +602,23 @@ module base_full(talk_button = true) {   // false = hands-free version (no butto
             translate([0, 0, -fudge]) linear_extrude(0.6, scale = (lpeg_s + 0.4)/(lpeg_s + 1.6))
                 square(lpeg_s + 1.6, center = true);
         }
-        // M3 clearance holes through lip and pillars
+        // windows in the lip + pillar top for the head's screw bosses
         for (s = [-1, 1])
-            translate([s*screw_x, lip_out_d/2 + 1, base_h + screw_z]) rotate([90, 0, 0])
-                cylinder(d = screw_clear_d, h = 1 + lip_t + pillar_d + 1, $fn = 22);
-        // screw head seats: recess in the lip (and the band top behind it) so the head is flush
+            translate([s*screw_x - sboss_w/2 - sboss_gap, win_y, base_h])
+                cube([sboss_w + 2*sboss_gap, lip_out_d/2 - win_y + 1, lip_h + 1]);
+        // M3 clearance holes through the pillars
+        for (s = [-1, 1])
+            translate([s*screw_x, win_y + 1, base_h + screw_z]) rotate([90, 0, 0])
+                cylinder(d = screw_clear_d, h = 1 + pillar_d + 1, $fn = 22);
+        // lower part of the washer/head pocket: the pocket dips below the head's
+        // bottom edge into the band top
         for (s = [-1, 1])
             translate([s*screw_x, head_seat_y, base_h + screw_z]) rotate([-90, 0, 0])
                 cylinder(d = head_clear_d, h = body_d/2 - head_seat_y + 1, $fn = 48);
         // M3 nut slots: hex with flats on the sides (can't turn), point down
         // (self-supporting V floor), open to the pillar top so the nut drops in
         for (s = [-1, 1])
-            translate([s*screw_x, cav_d/2 - nut_front, base_h + screw_z]) rotate([90, 0, 0])
+            translate([s*screw_x, nut_y0, base_h + screw_z]) rotate([90, 0, 0])
                 linear_extrude(nut_t + nut_tol) hull() {
                     rotate(90) circle(r = (nut_af + nut_tol)/sqrt(3), $fn = 6);
                     translate([-(nut_af + nut_tol)/2, 0]) square([nut_af + nut_tol, lip_h + 2]);

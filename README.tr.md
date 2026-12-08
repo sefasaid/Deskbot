@@ -60,7 +60,7 @@ Masanın üstünde duran, ekranında yüz ifadeleri olan ve Claude ile Türkçe 
 | **Sürgülü anahtar** SS-12D00 (3 bacak) | 1 | Düğme boyu 4 mm |
 | **6×6×7 mm tact tuş** | 0–1 | Sadece tuşlu taban için (IO8) |
 | **M3×6 imbus vida** (DIN 912) | 2 | Gövde ↔ taban; başı arkada yuvasına gömülür |
-| **M3 pul** (DIN 125, dış çap 7 mm) | 2 | Her vida başının altına, yuvasına |
+| **M3 pul** (DIN 125, dış çap 7 mm) | 2 | Her vida başının altına; kafaya basar, yuvasında gömülü durur |
 | **M3 altıgen somun** (DIN 934, 5,5 mm) | 2 | Tabanın arka sütunlarındaki yuvalara üstten düşer |
 | 28–30 AWG silikon kablo, makaron, sıcak silikon, çift taraflı bant | | |
 | USB-C **veri** kablosu | 1 | İlk yükleme için (sadece şarj eden kablo çalışmaz) |

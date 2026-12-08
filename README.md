@@ -70,7 +70,7 @@ The comments inside the `.scad` files and the firmware are mostly in Turkish.
 | **Slide switch** SS-12D00 (3 pins) | 1 | 4 mm actuator |
 | **6×6×7 mm tactile button** | 0–1 | Only for the base with a button (IO8) |
 | **M3×6 socket head screw** (DIN 912) | 2 | Body ↔ base; the head sinks flush into the back |
-| **M3 washer** (DIN 125, 7 mm OD) | 2 | Under each screw head, in its pocket |
+| **M3 washer** (DIN 125, 7 mm OD) | 2 | Under each screw head; it presses on the head part, flush in its pocket |
 | **M3 hex nut** (DIN 934, 5.5 mm) | 2 | Drops into the slots in the base's back pillars |
 | 28–30 AWG silicone wire, heat shrink, hot glue, double-sided tape | | |
 | USB-C **data** cable | 1 | For the first upload (charge-only cables won't work) |
