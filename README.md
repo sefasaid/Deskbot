@@ -65,7 +65,7 @@ The comments inside the `.scad` files and the firmware are mostly in Turkish.
 | **INMP441** I2S microphone module | 1 | Round, 6 pins |
 | **MAX98357A** I2S amplifier module | 1 | |
 | **28 mm speaker**, 8 Ω, 1–2 W | 1 | At most ~6 mm deep. If a 1 W one distorts, lower `SPEAKER_VOLUME` |
-| **LiPo battery**, 3.7 V, 500–800 mAh | 1 | With protection; at most 40×30×8 mm (e.g. 603040 ≈ 800 mAh). Cut the plug off and solder |
+| **LiPo battery**, 3.7 V, 500–800 mAh | 1 | With protection, **603040** (6×30×40 mm, ≈ 800 mAh): the rails in the base are sized for it. Cut the plug off and solder |
 | **TP4056 USB-C charger module** (with protection, 6 pins) | 1 | ~17×26 mm. Make sure it really is USB-C |
 | **Slide switch** SS-12D00 (3 pins) | 1 | 4 mm actuator |
 | **6×6×7 mm tactile button** | 0–1 | Only for the base with a button (IO8) |
@@ -148,8 +148,10 @@ upload over a cable before closing it up, and after that over Wi-Fi (OTA).
 2. Slide the board into the rails on the inside of the head's front wall **from below**; the screen glass rests against
    the front wall. Fix it with hot glue.
 3. Put the speaker into the ring at the back, the mic behind the hole at the front of the base (mic hole facing out), and
-   the amp and battery in with double-sided tape. Keep the battery low so the robot doesn't tip over.
-4. Put the TP4056 on the platform in the base (USB-C in the slot at the back), and the switch in the slot on the left.
+   the amp in with double-sided tape.
+4. Put the TP4056 on the platform in the base (USB-C in the slot at the back), and the switch in the slot on the left. Then
+   hold the battery (603040) upright, long side left to right, and slide it down into the rails on the two side walls; it
+   stands on the ledges just above the TP4056.
 5. Base with a button: seat the button in the square socket on the right with its legs facing in, fix it with hot glue.
 6. Press the head's wires (especially those from the top pin row) into the vertical channels on the side walls, and drop them into the body through the notches in its lip. The channel away from the board's USB-C end takes 6, 5, 4 and 7, 8; the one on the USB-C side (shallower) takes 3V3 and G.
 7. Drop an M3 nut into the slot on top of each back pillar of the base, push the base into the head and fix it from the back with 2 × M3×6 into those nuts; the heads sit flush in their pockets. Add the legs, headphones or accessories.

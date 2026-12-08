@@ -227,6 +227,18 @@ ch_open       = 1.6;   // snap-in opening between the hooks (wire ~1.2 mm)
 ch_top        = 34;    // channel top (shell frame), above the board's top pin row
 notch_w       = 7.5;   // lip notch width (Y) for the wires to drop into the body
 
+// Battery: 603040 LiPo (6 x 30 x 40) standing on edge, 40 along X, 30 up.
+// Two U rails on the side walls of the base hold its short ends; it slides in
+// from the top and rests on a ledge just above the TP4056 module.
+bat_t     = 6;      // pil kalınlığı (Y)
+bat_w     = 40;     // pil boyu (X)
+bat_h     = 30;     // pil yüksekliği (Z)
+bat_tol   = 0.3;    // her yanda boşluk (şişme payı dahil kalınlıkta 2x)
+bat_y     = 8.5;    // pil merkezi (Y): tuş cebi ile vida sütunları arasında
+bat_z     = 12;     // pil alt yüzü (tabandan), TP4056'nın üstü ~11.4
+bat_fin   = 1.8;    // ray kanadı kalınlığı (4 çevre)
+bat_grip  = 2.0;    // kanadın pil yüzüne binme miktarı (X)
+
 // Back screws: M3x6 socket head (head flush in the shell) through the shell and the base lip into an M3 hex nut
 // dropped from above into a slot in each pillar behind the lip.
 screw_x       = 14;
@@ -281,6 +293,13 @@ free_depth = inner_d - (board_t + tolerance + rail_lip) - spk_depth;
 assert(screw_z - screw_clear_d/2 > 0.5 && screw_z + screw_clear_d/2 < lip_h - 0.5, "vida deliği dudak bandının dışına taşıyor");
 assert((pillar_w - nut_af - nut_tol)/2 >= 4*extrusion_width - 0.01, "somun yuvası yan duvarı ince");
 assert(nut_front + nut_t + nut_tol <= pillar_d - 1.5, "somun yuvası sütuna sığmıyor");
+// battery placement
+assert(bat_y + bat_t/2 + bat_tol + bat_fin <= cav_d/2 - pillar_d + bat_fin + 2 || bat_w/2 + bat_tol <= screw_x - pillar_w/2, "pil vida sütununa değer");
+assert(bat_y + bat_t/2 + bat_tol <= cav_d/2 - pillar_d - 0.3, "pil gövdesi vida sütununa değer");
+assert(bat_y - bat_t/2 - bat_tol - bat_fin >= btn_y + btn_s/2 + btn_tol + 0.05, "pil rayı konuşma tuşu cebine değer");
+assert(bat_y - bat_t/2 - bat_tol - bat_fin >= ch_y + notch_w/2, "pil rayı kablo çentiğine değer");
+assert(bat_z >= floor_t + boss_h + usbc_pcb + usbc_h - 0.5, "pil TP4056'ya oturur");
+assert(bat_w/2 + bat_tol + 0.5 <= cav_w/2, "pil tabana sığmıyor");
 // the head sits flush: its seat is head_h inside the back face, in the base lip
 head_seat_y = body_d/2 - head_h;
 assert(head_seat_y < lip_out_d/2 - 0.5 && head_seat_y > cav_d/2 - nut_front + 0.8, "baş yuvası dudakta değil / somuna çok yakın");
@@ -510,6 +529,29 @@ module base() {
     }
 }
 
+// U rails for the battery on both side walls; undersides chamfered 45° to the wall
+module battery_rails() {
+    xw  = cav_w/2;                                  // side wall inner face
+    xb  = bat_w/2 + bat_tol;                        // battery end (+clearance)
+    gap = bat_t + 2*bat_tol;
+    dep = xw - xb + bat_grip;                       // rail depth from the wall
+    for (s = [-1, 1]) mirror([s < 0 ? 1 : 0, 0, 0]) intersection() {
+        union() {
+            // two fins
+            for (fy = [bat_y - gap/2 - bat_fin, bat_y + gap/2])
+                translate([xw - dep, fy, floor_t]) cube([dep + embed, bat_fin, base_h + lip_h - floor_t - 0.5]);
+            // ledge the battery stands on
+            translate([xb - 0.01 - (xb - (xw - dep)), bat_y - gap/2 - embed, floor_t])
+                cube([xw - (xw - dep) + embed, gap + 2*embed, bat_z - floor_t]);
+        }
+        // 45° underside: zero depth at the wall at z0, full depth dep higher up
+        hull() {
+            translate([xw - embed, bat_y - 10, bat_z - dep - 1.5 - embed]) cube([2*embed, 20, fudge]);
+            translate([xw - dep - 1, bat_y - 10, bat_z - 0.5]) cube([dep + 1 + 2*embed, 20, base_h + lip_h]);
+        }
+    }
+}
+
 module base_full(talk_button = true) {   // false = hands-free version (no button hole)
     difference() {
         union() {
@@ -524,6 +566,7 @@ module base_full(talk_button = true) {   // false = hands-free version (no butto
             for (s = [-1, 1])
                 translate([s*(tp_w/2 + 0.6) - 0.6, cav_d/2 - tp_l, floor_t])
                     cube([1.2, tp_l + embed, boss_h + 1.5]);
+            battery_rails();
             // screw pillars behind the lip
             for (s = [-1, 1])
                 translate([s*screw_x - pillar_w/2, cav_d/2 - pillar_d, floor_t - embed])
@@ -539,7 +582,7 @@ module base_full(talk_button = true) {   // false = hands-free version (no butto
         // M3 clearance holes through lip and pillars
         for (s = [-1, 1])
             translate([s*screw_x, lip_out_d/2 + 1, base_h + screw_z]) rotate([90, 0, 0])
-                cylinder(d = screw_clear_d, h = 1 + lip_t + pillar_d + 1, $fn = 24);
+                cylinder(d = screw_clear_d, h = 1 + lip_t + pillar_d + 1, $fn = 22);
         // screw head seats: recess in the lip (and the band top behind it) so the head is flush
         for (s = [-1, 1])
             translate([s*screw_x, head_seat_y, base_h + screw_z]) rotate([-90, 0, 0])

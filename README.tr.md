@@ -55,7 +55,7 @@ Masanın üstünde duran, ekranında yüz ifadeleri olan ve Claude ile Türkçe 
 | **INMP441** I2S mikrofon modülü | 1 | Yuvarlak, 6 pinli |
 | **MAX98357A** I2S amfi modülü | 1 | |
 | **28 mm hoparlör**, 8 Ω, 1–2 W | 1 | Derinliği en fazla ~6 mm. 1 W olanlarda ses bozulursa `SPEAKER_VOLUME` düşür |
-| **LiPo pil** 3,7 V, 500–800 mAh | 1 | Koruma devreli; en fazla 40×30×8 mm (ör. 603040 ≈ 800 mAh). Fişi kesilip lehimlenir |
+| **LiPo pil** 3,7 V, 500–800 mAh | 1 | Koruma devreli, **603040** (6×30×40 mm, ≈ 800 mAh): tabandaki raylar bu ölçüye göre. Fişi kesilip lehimlenir |
 | **TP4056 Type-C şarj modülü** (koruma devreli, 6 bacaklı) | 1 | ~17×26 mm. Fotoğrafta USB-C olduğundan emin ol |
 | **Sürgülü anahtar** SS-12D00 (3 bacak) | 1 | Düğme boyu 4 mm |
 | **6×6×7 mm tact tuş** | 0–1 | Sadece tuşlu taban için (IO8) |
@@ -133,9 +133,10 @@ Ekran, BOOT tuşu (GPIO0), hareket sensörü (I2C 48/47), RGB LED (GPIO38) ve pi
 ## Montaj
 1. Firmware'i USB ile yükle ve kurulumu yap ([Firmware](#firmware), [İlk kurulum](#ilk-kurulum)) — kasayı kapatmadan önce.
 2. Kartı kafanın ön iç duvarındaki raylara **alttan** kaydır; ekran camı ön duvara yaslanır. Sıcak silikonla sabitle.
-3. Hoparlörü arkadaki halkaya, mikrofonu tabanın önündeki deliğin arkasına (mikrofon deliği dışarı bakacak), amfiyi ve pili
-   çift taraflı bantla yerleştir. Pili tabana yakın koy (devrilmesin).
-4. TP4056'yı tabandaki platforma (USB-C arkadaki yuvaya), anahtarı soldaki yarığa yerleştir.
+3. Hoparlörü arkadaki halkaya, mikrofonu tabanın önündeki deliğin arkasına (mikrofon deliği dışarı bakacak), amfiyi
+   çift taraflı bantla yerleştir.
+4. TP4056'yı tabandaki platforma (USB-C arkadaki yuvaya), anahtarı soldaki yarığa yerleştir. Sonra pili (603040) dik tutup,
+   uzun kenarı soldan sağa gelecek şekilde, iki yan duvardaki raylara üstten kaydır; TP4056'nın hemen üstündeki çıkıntılara oturur.
 5. Tuşlu tabanda: tuşu sağ yandaki kare yuvaya bacakları içe bakacak şekilde oturt, sıcak silikonla sabitle.
 6. Kafadaki kabloları (özellikle üst pin sırasından çıkanları) yan duvarlardaki dikey kanallara bastırarak yerleştir; aşağıda gövdenin dudağındaki çentiklerden içeri indir. Kartın USB-C ucundan uzaktaki kanal 6, 5, 4 ve 7, 8 için; USB-C tarafındaki (daha sığ) kanal 3V3 ve G için.
 7. Tabanın arka sütunlarındaki yuvalara birer M3 somun düşür, tabanı kafanın içine geçir ve arkadan 2 adet M3×6'yı bu somunlara vidala; başlar yuvalarına gömülü durur. Bacakları, kulaklıkları ya da aksesuarları tak.
