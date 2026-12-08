@@ -88,7 +88,7 @@
 //   cup iç (pim delikli) yüz tablada; band düz yatık.
 // Notes: PLA 205-215C, tabla 60C. Köprü ayarları açık (bridge speed/fan) olmalı:
 //   kabuk tavanı ~40-48 mm, ekran penceresi üstü 33 mm köprüdür (iç yüz biraz pürüzlü olabilir).
-//   M3x8 vida + M3 somun x2 (arka; somunlar sütun yuvalarına üstten düşer). Elektronik: kart rayda + sıcak silikon; TP4056 platform
+//   M3x6 imbus vida + M3 somun x2 (arka; baş kafaya gömülür, somunlar sütun yuvalarına üstten düşer). Elektronik: kart rayda + sıcak silikon; TP4056 platform
 //   kılavuzlarında; hoparlör halkaya, INMP441 mikrofon deliğinin arkasına, amfi ve pil
 //   çift taraflı bant/sıcak silikonla. Devirmeye karşı pil tabana yakın konmalı. Kulaklık bandı uçları ve pimler gerekirse bir damla yapıştırıcı.
 
@@ -227,12 +227,15 @@ ch_open       = 1.6;   // snap-in opening between the hooks (wire ~1.2 mm)
 ch_top        = 34;    // channel top (shell frame), above the board's top pin row
 notch_w       = 7.5;   // lip notch width (Y) for the wires to drop into the body
 
-// Back screws: M3x8 through the shell and the base lip into an M3 hex nut
+// Back screws: M3x6 socket head (head flush in the shell) through the shell and the base lip into an M3 hex nut
 // dropped from above into a slot in each pillar behind the lip.
 screw_x       = 14;
 screw_z       = 2.5;   // kabuk alt kenarından
-screw_l       = 8;     // vida boyu (M3x8)
+screw_l       = 6;     // vida boyu, baş altından (M3x6 DIN 912 imbus)
 screw_clear_d = 3.4;
+head_d        = 5.5;   // M3 imbus baş çapı
+head_h        = 3.0;   // M3 imbus baş yüksekliği
+head_clear_d  = head_d + 0.7;   // baş yuvası (kafa duvarından tabanın dudağına kadar)
 pillar_d      = 6;     // dudak arkasındaki vida sütunu derinliği (Y)
 nut_af        = 5.5;   // M3 somun anahtar ağzı (DIN 934)
 nut_t         = 2.4;   // M3 somun kalınlığı
@@ -278,8 +281,11 @@ free_depth = inner_d - (board_t + tolerance + rail_lip) - spk_depth;
 assert(screw_z - screw_clear_d/2 > 0.5 && screw_z + screw_clear_d/2 < lip_h - 0.5, "vida deliği dudak bandının dışına taşıyor");
 assert((pillar_w - nut_af - nut_tol)/2 >= 4*extrusion_width - 0.01, "somun yuvası yan duvarı ince");
 assert(nut_front + nut_t + nut_tol <= pillar_d - 1.5, "somun yuvası sütuna sığmıyor");
-assert(screw_l - (wall + tolerance + lip_t + nut_front) >= nut_t + nut_tol, "M3x8 somunun tamamından geçmiyor");
-assert(screw_l - (wall + tolerance + lip_t) <= pillar_d, "vida sütunun arkasından taşıyor");
+// the head sits flush: its seat is head_h inside the back face, in the base lip
+head_seat_y = body_d/2 - head_h;
+assert(head_seat_y < lip_out_d/2 - 0.5 && head_seat_y > cav_d/2 - nut_front + 0.8, "baş yuvası dudakta değil / somuna çok yakın");
+assert(head_seat_y - screw_l <= cav_d/2 - nut_front - nut_t - nut_tol, "vida somunun tamamından geçmiyor");
+assert(head_seat_y - screw_l >= cav_d/2 - pillar_d, "vida sütunun arkasından taşar (pile değer)");
 // ekran (aktif alan) kafanın tam ortasında: yatayda kart kaydırılarak, dikeyde face_z ile
 assert(abs(board_cx + lcd_off_x) < 0.001, "aktif alan yatayda ortalı değil");
 assert(!cable_ch || ch_y - ch_w/2 - ch_fin > y_front_in + board_edge_t + board_tol + rail_lip + 0.3, "kablo kanalı ekran rayına çarpar");
@@ -482,10 +488,11 @@ module shell() {
         grille_holes();
         side_sockets();
         top_socket();
-        // back screw clearance holes
+        // back screw head pockets: the whole head sits inside the wall (seat is
+        // in the base lip); teardrop point up, open at the bottom edge
         for (s = [-1, 1])
-            translate([s*screw_x, y_back_in - 1, screw_z]) rotate([-90, 0, 0])
-                cylinder(d = screw_clear_d, h = wall + 2, $fn = 24);
+            yprism(y_back_in - 1, wall + 2) translate([s*screw_x, screw_z])
+                mirror([0, 1]) teardrop2d(head_clear_d/2, $fn = 32);
     }
 }
 
@@ -533,6 +540,10 @@ module base_full(talk_button = true) {   // false = hands-free version (no butto
         for (s = [-1, 1])
             translate([s*screw_x, lip_out_d/2 + 1, base_h + screw_z]) rotate([90, 0, 0])
                 cylinder(d = screw_clear_d, h = 1 + lip_t + pillar_d + 1, $fn = 24);
+        // screw head seats: recess in the lip (and the band top behind it) so the head is flush
+        for (s = [-1, 1])
+            translate([s*screw_x, head_seat_y, base_h + screw_z]) rotate([-90, 0, 0])
+                cylinder(d = head_clear_d, h = body_d/2 - head_seat_y + 1, $fn = 32);
         // M3 nut slots: hex with flats on the sides (can't turn), point down
         // (self-supporting V floor), open to the pillar top so the nut drops in
         for (s = [-1, 1])
