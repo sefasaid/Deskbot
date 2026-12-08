@@ -60,6 +60,7 @@ Masanın üstünde duran, ekranında yüz ifadeleri olan ve Claude ile Türkçe 
 | **Sürgülü anahtar** SS-12D00 (3 bacak) | 1 | Düğme boyu 4 mm |
 | **6×6×7 mm tact tuş** | 0–1 | Sadece tuşlu taban için (IO8) |
 | **M3×6 imbus vida** (DIN 912) | 2 | Gövde ↔ taban; başı arkada yuvasına gömülür |
+| **M3 pul** (DIN 125, dış çap 7 mm) | 2 | Her vida başının altına, yuvasına |
 | **M3 altıgen somun** (DIN 934, 5,5 mm) | 2 | Tabanın arka sütunlarındaki yuvalara üstten düşer |
 | 28–30 AWG silikon kablo, makaron, sıcak silikon, çift taraflı bant | | |
 | USB-C **veri** kablosu | 1 | İlk yükleme için (sadece şarj eden kablo çalışmaz) |
@@ -139,7 +140,7 @@ Ekran, BOOT tuşu (GPIO0), hareket sensörü (I2C 48/47), RGB LED (GPIO38) ve pi
    uzun kenarı soldan sağa gelecek şekilde, iki yan duvardaki raylara üstten kaydır; TP4056'nın hemen üstündeki çıkıntılara oturur.
 5. Tuşlu tabanda: tuşu sağ yandaki kare yuvaya bacakları içe bakacak şekilde oturt, sıcak silikonla sabitle.
 6. Kafadaki kabloları (özellikle üst pin sırasından çıkanları) yan duvarlardaki dikey kanallara bastırarak yerleştir; aşağıda gövdenin dudağındaki çentiklerden içeri indir. Kartın USB-C ucundan uzaktaki kanal 6, 5, 4 ve 7, 8 için; USB-C tarafındaki (daha sığ) kanal 3V3 ve G için.
-7. Tabanın arka sütunlarındaki yuvalara birer M3 somun düşür, tabanı kafanın içine geçir ve arkadan 2 adet M3×6'yı bu somunlara vidala; başlar yuvalarına gömülü durur. Bacakları, kulaklıkları ya da aksesuarları tak.
+7. Tabanın arka sütunlarındaki yuvalara birer M3 somun düşür, tabanı kafanın içine geçir ve arkadan 2 adet M3×6'yı, başlarının altına birer pul koyarak bu somunlara vidala; pul ve baş yuvalarına gömülü durur. Bacakları, kulaklıkları ya da aksesuarları tak.
 
 ---
 

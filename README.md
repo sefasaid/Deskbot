@@ -70,6 +70,7 @@ The comments inside the `.scad` files and the firmware are mostly in Turkish.
 | **Slide switch** SS-12D00 (3 pins) | 1 | 4 mm actuator |
 | **6×6×7 mm tactile button** | 0–1 | Only for the base with a button (IO8) |
 | **M3×6 socket head screw** (DIN 912) | 2 | Body ↔ base; the head sinks flush into the back |
+| **M3 washer** (DIN 125, 7 mm OD) | 2 | Under each screw head, in its pocket |
 | **M3 hex nut** (DIN 934, 5.5 mm) | 2 | Drops into the slots in the base's back pillars |
 | 28–30 AWG silicone wire, heat shrink, hot glue, double-sided tape | | |
 | USB-C **data** cable | 1 | For the first upload (charge-only cables won't work) |
@@ -154,7 +155,7 @@ upload over a cable before closing it up, and after that over Wi-Fi (OTA).
    stands on the ledges just above the TP4056.
 5. Base with a button: seat the button in the square socket on the right with its legs facing in, fix it with hot glue.
 6. Press the head's wires (especially those from the top pin row) into the vertical channels on the side walls, and drop them into the body through the notches in its lip. The channel away from the board's USB-C end takes 6, 5, 4 and 7, 8; the one on the USB-C side (shallower) takes 3V3 and G.
-7. Drop an M3 nut into the slot on top of each back pillar of the base, push the base into the head and fix it from the back with 2 × M3×6 into those nuts; the heads sit flush in their pockets. Add the legs, headphones or accessories.
+7. Drop an M3 nut into the slot on top of each back pillar of the base, push the base into the head and fix it from the back with 2 × M3×6, each with a washer under its head, into those nuts; washer and head sit flush in their pockets. Add the legs, headphones or accessories.
 
 ---
 

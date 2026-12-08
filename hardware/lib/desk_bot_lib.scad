@@ -247,12 +247,14 @@ screw_l       = 6;     // vida boyu, baş altından (M3x6 DIN 912 imbus)
 screw_clear_d = 3.4;
 head_d        = 5.5;   // M3 imbus baş çapı
 head_h        = 3.0;   // M3 imbus baş yüksekliği
-head_clear_d  = head_d + 0.7;   // baş yuvası (kafa duvarından tabanın dudağına kadar)
+washer_d      = 7.0;   // M3 pul dış çapı (DIN 125)
+washer_t      = 0.5;   // M3 pul kalınlığı
+head_clear_d  = washer_d + 0.2;  // yuva: pul ve baş sıkı oturur, kafa boşluksuz kilitlenir
 pillar_d      = 6;     // dudak arkasındaki vida sütunu derinliği (Y)
 nut_af        = 5.5;   // M3 somun anahtar ağzı (DIN 934)
 nut_t         = 2.4;   // M3 somun kalınlığı
 nut_tol       = 0.3;   // somun yuvası boşluğu (elle düşer, dönmez)
-nut_front     = 0.8;   // dudak ile somun arasındaki et
+nut_front     = 1.3;   // dudak ile somun arasındaki et
 pillar_w      = nut_af + nut_tol + 2*1.8;   // 9.6: somun yuvası + iki yanda 4 çevre
 
 // === DERIVED CONSTANTS ===
@@ -301,7 +303,7 @@ assert(bat_y - bat_t/2 - bat_tol - bat_fin >= ch_y + notch_w/2, "pil rayı kablo
 assert(bat_z >= floor_t + boss_h + usbc_pcb + usbc_h - 0.5, "pil TP4056'ya oturur");
 assert(bat_w/2 + bat_tol + 0.5 <= cav_w/2, "pil tabana sığmıyor");
 // the head sits flush: its seat is head_h inside the back face, in the base lip
-head_seat_y = body_d/2 - head_h;
+head_seat_y = body_d/2 - head_h - washer_t;   // pul + baş tam gömülü
 assert(head_seat_y < lip_out_d/2 - 0.5 && head_seat_y > cav_d/2 - nut_front + 0.8, "baş yuvası dudakta değil / somuna çok yakın");
 assert(head_seat_y - screw_l <= cav_d/2 - nut_front - nut_t - nut_tol, "vida somunun tamamından geçmiyor");
 assert(head_seat_y - screw_l >= cav_d/2 - pillar_d, "vida sütunun arkasından taşar (pile değer)");
@@ -507,11 +509,12 @@ module shell() {
         grille_holes();
         side_sockets();
         top_socket();
-        // back screw head pockets: the whole head sits inside the wall (seat is
-        // in the base lip); teardrop point up, open at the bottom edge
+        // back screw pockets: a snug round hole for washer + head through the wall
+        // (seat is in the base lip); the washer locks the head without play.
+        // Open at the bottom edge; the 1.8 mm deep top arc is a short bridge.
         for (s = [-1, 1])
             yprism(y_back_in - 1, wall + 2) translate([s*screw_x, screw_z])
-                mirror([0, 1]) teardrop2d(head_clear_d/2, $fn = 32);
+                circle(d = head_clear_d, $fn = 48);
     }
 }
 
@@ -586,7 +589,7 @@ module base_full(talk_button = true) {   // false = hands-free version (no butto
         // screw head seats: recess in the lip (and the band top behind it) so the head is flush
         for (s = [-1, 1])
             translate([s*screw_x, head_seat_y, base_h + screw_z]) rotate([-90, 0, 0])
-                cylinder(d = head_clear_d, h = body_d/2 - head_seat_y + 1, $fn = 32);
+                cylinder(d = head_clear_d, h = body_d/2 - head_seat_y + 1, $fn = 48);
         // M3 nut slots: hex with flats on the sides (can't turn), point down
         // (self-supporting V floor), open to the pillar top so the nut drops in
         for (s = [-1, 1])
