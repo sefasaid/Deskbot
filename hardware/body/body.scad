@@ -17,11 +17,16 @@ module plate_kucuk() {
 }
 
 // === RENDER ===
-part = "shell"; // "shell", "base", "base_butonsuz", "pin", "plug_top", "plug_side", "plate_kucuk", "view", "explode", "clash_shell_base", "clash_pin_shell", "clash_plugtop_shell", "clash_plugside_shell", "test_board"
+part = "shell"; // "shell", "base", "base_butonsuz", "pin", "plug_top", "plug_side", "plate_kucuk", "view", "explode", "clash_shell_base", "clash_pin_shell", "clash_plugtop_shell", "clash_plugside_shell", "test_board", "test_top"
 if (part == "shell")       shell();
 // Quick fit test (~20 min): only the front of the head with the window and the screen rails.
 // Print it like the shell (open side down) and slide the board in from below before printing the whole head.
 if (part == "test_board")  intersection() { shell(); translate([-body_w/2 - 1, -body_d/2 - 1, -1]) cube([body_w + 2, 1 + wall + 12, board_z1 + board_tol + cap_h + 2]); }
+// Ceiling bridge test (~30 min): the top 9 mm of the head, cut flat and set on the bed:
+// the real ceiling, the beam under it (first bridged left-right, then the two ceiling
+// halves bridge from the walls onto it) and the accessory socket. Print like the shell.
+test_top_h = 9;
+if (part == "test_top")    translate([0, 0, -(shell_h - test_top_h)]) intersection() { shell(); translate([-body_w/2 - 1, -body_d/2 - 1, shell_h - test_top_h]) cube([body_w + 2, body_d + 2, test_top_h + 1]); }
 if (part == "base")        base_full();
 if (part == "base_butonsuz") base_full(false);   // hands-free: no talk button hole
 if (part == "pin")         pin();
