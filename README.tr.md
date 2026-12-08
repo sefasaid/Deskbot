@@ -59,7 +59,8 @@ Masanın üstünde duran, ekranında yüz ifadeleri olan ve Claude ile Türkçe 
 | **TP4056 Type-C şarj modülü** (koruma devreli, 6 bacaklı) | 1 | ~17×26 mm. Fotoğrafta USB-C olduğundan emin ol |
 | **Sürgülü anahtar** SS-12D00 (3 bacak) | 1 | Düğme boyu 4 mm |
 | **6×6×7 mm tact tuş** | 0–1 | Sadece tuşlu taban için (IO8) |
-| **M3×8 vida** | 2 | Gövde ↔ taban. Somun gerekmez, plastiğe kendi yolunu açar |
+| **M3×8 vida** | 2 | Gövde ↔ taban |
+| **M3 altıgen somun** (DIN 934, 5,5 mm) | 2 | Tabanın arka sütunlarındaki yuvalara üstten düşer |
 | 28–30 AWG silikon kablo, makaron, sıcak silikon, çift taraflı bant | | |
 | USB-C **veri** kablosu | 1 | İlk yükleme için (sadece şarj eden kablo çalışmaz) |
 
@@ -137,7 +138,7 @@ Ekran, BOOT tuşu (GPIO0), hareket sensörü (I2C 48/47), RGB LED (GPIO38) ve pi
 4. TP4056'yı tabandaki platforma (USB-C arkadaki yuvaya), anahtarı soldaki yarığa yerleştir.
 5. Tuşlu tabanda: tuşu sağ yandaki kare yuvaya bacakları içe bakacak şekilde oturt, sıcak silikonla sabitle.
 6. Kafadaki kabloları (özellikle üst pin sırasından çıkanları) yan duvarlardaki dikey kanallara bastırarak yerleştir; aşağıda gövdenin dudağındaki çentiklerden içeri indir. Kartın USB-C ucundan uzaktaki kanal 6, 5, 4 ve 7, 8 için; USB-C tarafındaki (daha sığ) kanal 3V3 ve G için.
-7. Tabanı kafanın içine geçir, arkadan 2 adet M3×8 ile vidala. Bacakları, kulaklıkları ya da aksesuarları tak.
+7. Tabanın arka sütunlarındaki yuvalara birer M3 somun düşür, tabanı kafanın içine geçir ve arkadan 2 adet M3×8'i bu somunlara vidala. Bacakları, kulaklıkları ya da aksesuarları tak.
 
 ---
 

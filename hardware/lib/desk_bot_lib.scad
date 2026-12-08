@@ -60,7 +60,7 @@
 //   "güç anahtarı"       → sw_w, sw_h
 //   "konuşma tuşu"       → btn_s, btn_z, btn_y, btn_hole_d (taban sağ yan, 6x6 tact)
 //   "mikrofon deliği"    → mic_d, mic_z
-//   "arka vidalar"       → screw_x, screw_z, screw_clear_d, screw_pilot_d
+//   "arka vidalar/somun" → screw_x, screw_z, screw_clear_d, nut_af, nut_t, pillar_w
 //
 // Common modifications:
 //   Kartın gerçek ölçüsü farklı   → board_len/board_h/board_t (kumpasla ölç!)
@@ -88,7 +88,7 @@
 //   cup iç (pim delikli) yüz tablada; band düz yatık.
 // Notes: PLA 205-215C, tabla 60C. Köprü ayarları açık (bridge speed/fan) olmalı:
 //   kabuk tavanı ~40-48 mm, ekran penceresi üstü 33 mm köprüdür (iç yüz biraz pürüzlü olabilir).
-//   M3x8 vida x2 (arka). Elektronik: kart rayda + sıcak silikon; TP4056 platform
+//   M3x8 vida + M3 somun x2 (arka; somunlar sütun yuvalarına üstten düşer). Elektronik: kart rayda + sıcak silikon; TP4056 platform
 //   kılavuzlarında; hoparlör halkaya, INMP441 mikrofon deliğinin arkasına, amfi ve pil
 //   çift taraflı bant/sıcak silikonla. Devirmeye karşı pil tabana yakın konmalı. Kulaklık bandı uçları ve pimler gerekirse bir damla yapıştırıcı.
 
@@ -227,13 +227,18 @@ ch_open       = 1.6;   // snap-in opening between the hooks (wire ~1.2 mm)
 ch_top        = 34;    // channel top (shell frame), above the board's top pin row
 notch_w       = 7.5;   // lip notch width (Y) for the wires to drop into the body
 
-// Back screws (M3x8, kendinden kılavuzlu: PLA'ya pilot deliğe vidalanır)
+// Back screws: M3x8 through the shell and the base lip into an M3 hex nut
+// dropped from above into a slot in each pillar behind the lip.
 screw_x       = 14;
 screw_z       = 2.5;   // kabuk alt kenarından
+screw_l       = 8;     // vida boyu (M3x8)
 screw_clear_d = 3.4;
-screw_pilot_d = 2.5;
-pillar_d      = 6;     // dudak arkasındaki vida sütunu derinliği (M3x8 için)
-pillar_w      = 7;
+pillar_d      = 6;     // dudak arkasındaki vida sütunu derinliği (Y)
+nut_af        = 5.5;   // M3 somun anahtar ağzı (DIN 934)
+nut_t         = 2.4;   // M3 somun kalınlığı
+nut_tol       = 0.3;   // somun yuvası boşluğu (elle düşer, dönmez)
+nut_front     = 0.8;   // dudak ile somun arasındaki et
+pillar_w      = nut_af + nut_tol + 2*1.8;   // 9.6: somun yuvası + iki yanda 4 çevre
 
 // === DERIVED CONSTANTS ===
 extrusion_width = nozzle_diameter * 1.125;
@@ -271,7 +276,10 @@ free_depth = inner_d - (board_t + tolerance + rail_lip) - spk_depth;
 
 // === CONTRACTS ===
 assert(screw_z - screw_clear_d/2 > 0.5 && screw_z + screw_clear_d/2 < lip_h - 0.5, "vida deliği dudak bandının dışına taşıyor");
-assert((pillar_w - screw_pilot_d)/2 >= 2*extrusion_width, "vida sütunu duvarı ince");
+assert((pillar_w - nut_af - nut_tol)/2 >= 4*extrusion_width - 0.01, "somun yuvası yan duvarı ince");
+assert(nut_front + nut_t + nut_tol <= pillar_d - 1.5, "somun yuvası sütuna sığmıyor");
+assert(screw_l - (wall + tolerance + lip_t + nut_front) >= nut_t + nut_tol, "M3x8 somunun tamamından geçmiyor");
+assert(screw_l - (wall + tolerance + lip_t) <= pillar_d, "vida sütunun arkasından taşıyor");
 // ekran (aktif alan) kafanın tam ortasında: yatayda kart kaydırılarak, dikeyde face_z ile
 assert(abs(board_cx + lcd_off_x) < 0.001, "aktif alan yatayda ortalı değil");
 assert(!cable_ch || ch_y - ch_w/2 - ch_fin > y_front_in + board_edge_t + board_tol + rail_lip + 0.3, "kablo kanalı ekran rayına çarpar");
@@ -295,7 +303,8 @@ assert(cup_r <= body_d/2 - corner_rv, "kulaklık yan düz yüzeye sığmıyor");
 assert(face_z + cup_r < shell_h - top_rt, "kulaklık üst yuvarlatmaya taşıyor");
 assert(band_gap + band_t < cup_t - 1, "bant kulaklık kalınlığına sığmıyor");
 assert(free_depth >= 25, "pil/amfi için orta boşluk < 25 mm");
-assert(cav_w >= 30 + 2*pillar_w, "taban boşluğu pil için dar");
+assert(cav_w >= 40 && cav_d - pillar_d >= 30, "40x30 pil sütunların önüne sığmıyor");
+assert(screw_x - pillar_w/2 >= tp_w/2, "vida sütunu TP4056 modülüne çarpar");
 assert(base_back_t - plug_wall > 0, "USB cebi derinliği negatif");
 assert(btn_z - (btn_s/2 + btn_tol) > floor_t + base_cb, "konuşma tuşu taban pahına çarpar");
 assert(btn_z + (btn_s/2 + btn_tol) < base_h - 1, "konuşma tuşu kabuk kenarına çok yakın");
@@ -520,10 +529,18 @@ module base_full(talk_button = true) {   // false = hands-free version (no butto
             translate([0, 0, -fudge]) linear_extrude(0.6, scale = (lpeg_s + 0.4)/(lpeg_s + 1.6))
                 square(lpeg_s + 1.6, center = true);
         }
-        // M3 pilot holes through lip into pillars
+        // M3 clearance holes through lip and pillars
         for (s = [-1, 1])
             translate([s*screw_x, lip_out_d/2 + 1, base_h + screw_z]) rotate([90, 0, 0])
-                cylinder(d = screw_pilot_d, h = 1 + lip_t + pillar_d - 0.6, $fn = 16);
+                cylinder(d = screw_clear_d, h = 1 + lip_t + pillar_d + 1, $fn = 24);
+        // M3 nut slots: hex with flats on the sides (can't turn), point down
+        // (self-supporting V floor), open to the pillar top so the nut drops in
+        for (s = [-1, 1])
+            translate([s*screw_x, cav_d/2 - nut_front, base_h + screw_z]) rotate([90, 0, 0])
+                linear_extrude(nut_t + nut_tol) hull() {
+                    rotate(90) circle(r = (nut_af + nut_tol)/sqrt(3), $fn = 6);
+                    translate([-(nut_af + nut_tol)/2, 0]) square([nut_af + nut_tol, lip_h + 2]);
+                }
         // USB-C charge port (back center) + outside overmold relief
         yprism(body_d/2 - base_back_t - 1, base_back_t + 2)
             translate([0, usbc_z]) rrect(usbc_w, usbc_h, 1.5);
